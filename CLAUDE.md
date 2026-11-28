@@ -786,6 +786,46 @@ repo's trees. It has a card on `agent-skills.html` but no page of its own yet.
 
 ---
 
+## Writing a tech doc — `/tech-doc-writer`
+
+`.claude/skills/tech-doc-writer/` writes the documents a senior backend, data or systems
+engineer writes at work — a design doc / RFC, an ADR, a data-pipeline spec, a runbook, a
+postmortem or a technical deep dive — and reviews them. **The steps live in its `SKILL.md`,
+not here.** It is modelled on the `tech-blog-writer` / `blog-reviewer` pair in
+`yennanliu/yennj12_blog_V4`, with the blog mechanics replaced by engineering-doc ones.
+
+| Type | Answers | Skeleton |
+|---|---|---|
+| `design` | what should we build, and why this shape? | context → goals / non-goals → requirements → proposal → deep dive → alternatives → failure modes → operations → rollout / rollback → open questions |
+| `adr` | which option, and what reopens it? | context → options → decision → consequences → revisit when |
+| `pipeline` | how does the data move, and how do we know it is right? | sources and contracts → SLAs → flow → semantics (dedupe key, watermark) → idempotency / backfill → DQ → schema evolution → ownership |
+| `runbook` | this alert fired — what now? | alert → triage tree → mitigate → verify → escalate |
+| `postmortem` | what happened, and what stops it recurring? | summary → impact → timeline → root cause → went well / badly / lucky → action items |
+| `explainer` | how does it really work, and when does it break? | hook → why it is hard → concepts on the ladder → decisions → in practice → when not to use |
+| `review` | is this doc ready? | seven 1–5 scores, a verdict, findings ranked by severity with line numbers |
+
+The skeletons are `references/doc_templates.md`; `references/review_rubric.md` holds the
+scoring, the severities and a table of correctness traps (exactly-once is not sink dedupe,
+retries without idempotency duplicate, a rerun backfill restores deletes, …). Every concept is
+explained on the same ladder — **intuition → mechanism → example → numbers → limits** — and a
+lens table (backend / data engineering / systems) decides which numbers and failure modes a
+doc owes.
+
+It writes to the path named, or `doc/tech/<slug>.md`, which is **not built into the site**.
+It hands off rather than overlapping: an interview Q&A goes to `/lc-faq-add`, a classic
+system-design interview case to `/system-design-master case`.
+
+```text
+/tech-doc-writer design rate limiter for the public API
+/tech-doc-writer pipeline daily orders CDC into the lakehouse
+/tech-doc-writer postmortem from these notes      # + paste the notes
+/tech-doc-writer review doc/tech/rate_limiter.md
+```
+
+It has a card on `agent-skills.html` but no page of its own yet.
+
+---
+
 ## Cheatsheet Style Guide
 
 Cheatsheets live in `doc/cheatsheet/`. [`doc/cheatsheet/00_template.md`](doc/cheatsheet/00_template.md) is the authoritative structure — read it before creating or restructuring a cheatsheet.
