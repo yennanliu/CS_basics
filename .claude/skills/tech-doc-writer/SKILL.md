@@ -1,7 +1,7 @@
 ---
 name: tech-doc-writer
 description: Write or review an engineering document the way a senior backend, data or systems engineer would — a design doc / RFC, ADR, data-pipeline spec, runbook, postmortem or technical deep dive — or a cheatsheet section or FAQ answer from the FAANG interviewer's and senior SWE's side of the table. One thesis, requirements before boxes, numbers that turn into decisions, trade-offs with the option not taken and what flips it, failure modes covered, diagrams that carry information; for interview material, the cue an interviewer plants, the answer a strong candidate gives, the follow-ups they will be asked and the traps that sink them. Also reviews a doc and returns a scored, line-referenced report. Triggers - "/tech-doc-writer design rate limiter for the public API", "/tech-doc-writer pipeline orders CDC into the lakehouse", "/tech-doc-writer cheatsheet monotonic stack", "/tech-doc-writer faq kafka exactly-once", "/tech-doc-writer review doc/faq/redis/faq_redis.md", "write an ADR for Postgres over DynamoDB".
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, WebSearch
 ---
 
 # Tech Doc Writer
