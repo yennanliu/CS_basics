@@ -65,7 +65,15 @@ function leadParagraph(html) {
 // three places (htmlTemplate, the hand-written pages, the visualizers) and only
 // this pass sees all of them. No file — a fork, an old checkout — means no stamp.
 const RELEASE_FILE = path.join(__dirname, '..', 'data', 'release.json');
-const release = fs.existsSync(RELEASE_FILE) ? JSON.parse(fs.readFileSync(RELEASE_FILE, 'utf8')) : null;
+function readRelease() {
+  if (!fs.existsSync(RELEASE_FILE)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(RELEASE_FILE, 'utf8'));
+  } catch (err) {
+    throw new Error(`${RELEASE_FILE} is not valid JSON (it is written by release.yml, never by hand): ${err.message}`);
+  }
+}
+const release = readRelease();
 const stamp = release && release.version
   ? `<p class="site-version">release <a href="https://github.com/yennanliu/CS_basics/releases/tag/${encodeURIComponent(release.version)}">${escAttr(release.version)}</a>` +
     (release.date ? ` · ${escAttr(release.date)}` : '') + '</p>'

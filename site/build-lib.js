@@ -968,6 +968,9 @@
   // Shared by htmlTemplate (generated pages) and finalize-pages.js (copied
   // pages), so both write the same <meta> tags the same way.
 
+  // Where the site is served from. Needed for the absolute URLs that canonical,
+  // hreflang, Open Graph and the sitemap all require — a relative one is not
+  // valid in any of them.
   const SITE_ORIGIN = 'https://yennanliu.github.io/CS_basics/';
 
   function escAttr(value) {

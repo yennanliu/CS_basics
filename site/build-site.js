@@ -29,7 +29,7 @@ const logPayload = fs.existsSync('data/progress.txt')
 // The log's latest verdict per problem — the same reading the roadmap renders,
 // so the two never disagree about whether a problem is done.
 const drillVerdicts = logPayload ? verdictsFromProblems(logPayload.problems) : new Map();
-const { compose, parseStore, docs: zhDocs, orphanStores } = require('./i18n');
+const { compose, parseStore, docs: zhDocs, orphanStores, CORPORA } = require('./i18n');
 
 // A commit that only retouches a header or fixes a link is not a content update.
 // Without this floor, one repo-wide formatting pass stamps today's date on every
@@ -37,9 +37,11 @@ const { compose, parseStore, docs: zhDocs, orphanStores } = require('./i18n');
 // bulk Scope-line commit did to 39 of the 74 cheatsheets.
 const SUBSTANTIVE_LINE_CHANGES = 10;
 
-// Every tree a page's "Updated" date is read from. One `git log` over all of
-// them is a third of the cost of one per page family (six, counting zh).
-const LAST_MODIFIED_TREES = ['doc/cheatsheet', 'doc/faq', 'doc/behavioral', 'i18n/zh'];
+// Every tree a page's "Updated" date is read from: each corpus's English tree
+// and its overlay, read off i18n.js's CORPORA so a new corpus gets dates without
+// a second list to edit. One `git log` over all of them is a third of the cost
+// of one per page family (six, counting zh).
+const LAST_MODIFIED_TREES = [...new Set(CORPORA.flatMap(c => [c.enDir, c.storeDir]))];
 
 // filePath → last-modified date string, for every file under LAST_MODIFIED_TREES,
 // read once and shared. Prefers the newest *substantive* commit and falls back to
@@ -58,7 +60,10 @@ function readLastModified(paths) {
     const raw = execSync(
       // --no-renames: over whole trees, rename detection pairs a new file with an
       // unrelated deleted one and reports `{a => b}`, hiding the commit from both.
-      `git log --no-renames --numstat --format="COMMIT %ai" -- ${paths.map(f => `"${f}"`).join(' ')}`,
+      // core.quotePath=false: otherwise git prints a non-ASCII path quoted and
+      // octal-escaped ("doc/faq/backend/\345\276…"), which never matches the key
+      // a page looks up — the FAQ with a 中文 file name had no date at all.
+      `git -c core.quotePath=false log --no-renames --numstat --format="COMMIT %ai" -- ${paths.map(f => `"${f}"`).join(' ')}`,
       { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
     );
     let currentDate = null;
@@ -884,9 +889,6 @@ for (const page of zhBehaviorals) {
 
 // ── HTML template ─────────────────────────────────────────────────────────────
 
-// Where the site is served from. Needed for the absolute URLs that canonical,
-// hreflang, Open Graph and the sitemap all require — a relative one is not valid
-// in any of them.
 const DEFAULT_DESCRIPTION =
   'Computer Science fundamentals: algorithms, data structures, system design, and LeetCode solutions';
 
