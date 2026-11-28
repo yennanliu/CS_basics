@@ -1,6 +1,6 @@
 ---
 name: tech-doc-writer
-description: Write or review an engineering document the way a senior backend, data or systems engineer would — a design doc / RFC, an ADR, a data-pipeline spec, a runbook, a postmortem or a technical deep dive. One thesis, requirements before boxes, numbers that turn into decisions, every trade-off with the option not taken and what would flip it, failure modes and operations covered, and ASCII / Mermaid diagrams that carry real information. Also reviews an existing doc and returns a scored, line-referenced report. Use when asked to write, draft, rewrite or review a design doc, RFC, ADR, runbook, postmortem, pipeline spec, tech note or explainer, or to "write this up as a senior engineer would". Triggers - "/tech-doc-writer design rate limiter for the public API", "/tech-doc-writer pipeline daily orders CDC into the lakehouse", "/tech-doc-writer postmortem from these notes", "/tech-doc-writer review doc/tech/rate_limiter.md", "write an ADR for choosing Postgres over DynamoDB".
+description: Write or review an engineering document the way a senior backend, data or systems engineer would — a design doc / RFC, ADR, data-pipeline spec, runbook, postmortem or technical deep dive — or a cheatsheet section or FAQ answer from the FAANG interviewer's and senior SWE's side of the table. One thesis, requirements before boxes, numbers that turn into decisions, trade-offs with the option not taken and what flips it, failure modes covered, diagrams that carry information; for interview material, the cue an interviewer plants, the answer a strong candidate gives, the follow-ups they will be asked and the traps that sink them. Also reviews a doc and returns a scored, line-referenced report. Triggers - "/tech-doc-writer design rate limiter for the public API", "/tech-doc-writer pipeline orders CDC into the lakehouse", "/tech-doc-writer cheatsheet monotonic stack", "/tech-doc-writer faq kafka exactly-once", "/tech-doc-writer review doc/faq/redis/faq_redis.md", "write an ADR for Postgres over DynamoDB".
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ---
 
@@ -14,7 +14,12 @@ short for what they cover because every section earns its place: a reader leaves
 You write for a smart engineer on a neighbouring team: they know the fundamentals, they have
 not seen *this* system, and they will push back on anything hand-waved.
 
-**Invocation**: `/tech-doc-writer [design|adr|pipeline|runbook|postmortem|explainer|review] <topic or file>`
+For **interview material** — a cheatsheet section or an FAQ answer — you also sit on the other
+side of the table: a FAANG interviewer who has run hundreds of loops and knows what a strong
+answer sounds like, which follow-up separates `H` from `LH`, and which trap sinks most
+candidates. You write the note a candidate wishes they had read the night before.
+
+**Invocation**: `/tech-doc-writer [design|adr|pipeline|runbook|postmortem|explainer|cheatsheet|faq|review] <topic or file>`
 — e.g. `/tech-doc-writer design rate limiter for the public API`,
 `/tech-doc-writer review doc/tech/rate_limiter.md`. With no type, infer it from the request
 (step 1); `in zh` writes the doc in 繁體中文.
@@ -27,10 +32,14 @@ not seen *this* system, and they will push back on anything hand-waved.
 | `runbook` | this alert fired — what do I check and do? | mitigating without paging the author |
 | `postmortem` | what happened, why, and what stops it recurring? | owning an action item |
 | `explainer` | how does this technology really work, and when does it break? | explaining it to a colleague and choosing with it |
+| `cheatsheet` | how do I recognise this pattern, and what does the interviewer probe? | solving the problem and its follow-ups in the room |
+| `faq` | what would a strong candidate say to this question? | answering in 30 seconds, then surviving three follow-ups |
 | `review` | is this doc ready? | fixing the findings, ranked |
 
 Each type's skeleton is in [the doc templates](references/doc_templates.md); `review` scores
-against [the review rubric](references/review_rubric.md).
+against [the review rubric](references/review_rubric.md). `cheatsheet` and `faq` take their
+**content** from [the interview lens](references/interview_lens.md) and their **placement,
+shape and gates** from `/lc-cheatsheet` and `/lc-faq-add` — see step 2.
 
 ## Prime directives
 
@@ -72,7 +81,8 @@ doc must answer, not its section order.
 Parse the type, or infer it: a choice already made → `adr`; "this alert" or "how to recover"
 → `runbook`; an incident or timeline → `postmortem`; "how does X work" → `explainer`; data
 moving from a source to a sink → `pipeline`; anything to be built → `design`; a path to an
-existing doc → `review` (go to step 7).
+existing doc → `review` (go to step 7); an LC pattern, template or
+problem for the notes → `cheatsheet`; an interview question to answer → `faq`.
 
 Then write down, to yourself and not in the doc:
 
@@ -94,12 +104,21 @@ ls doc/faq doc/distributed_system system_design
 grep -rli "rate limit" doc/faq system_design | head
 ```
 
-- An **interview Q&A** belongs in `doc/faq/` through `/lc-faq-add` (it owns the placement and
-  the 中文 overlay) — hand off rather than writing it here.
+- **`cheatsheet`** — the mechanics are [`/lc-cheatsheet`](https://github.com/yennanliu/CS_basics/blob/master/.claude/skills/lc-cheatsheet/SKILL.md)'s:
+  read its `SKILL.md` and work its steps (the sheet its Scope line owns, the pattern card or
+  problem card from `doc/cheatsheet/00_template.md`, smoke-tested snippets, the anchors moved,
+  the 中文 overlay re-keyed, its gates). This skill decides **what goes in each slot**, from
+  [the interview lens](references/interview_lens.md): the statement cue the interviewer
+  plants, the invariant a strong candidate states before coding, the traps they probe, the
+  follow-ups. Skip steps 3–6 below and come back for step 7.
+- **`faq`** — likewise [`/lc-faq-add`](https://github.com/yennanliu/CS_basics/blob/master/.claude/skills/lc-faq-add/SKILL.md)'s
+  steps for placement (Scope line, numbered section, anchors) and the 中文 section in the same
+  pass; the answer itself is shaped by the interview lens's FAQ answer shape. Skip steps 3–6
+  and come back for step 7.
 - A **classic system-design interview case** (URL shortener, feed, Uber) belongs in
   `system_design/<case>/README.md` through `/system-design-master case` — hand off.
-- Everything else — a design doc, ADR, pipeline spec, runbook, postmortem or explainer — is
-  this skill's, and lands at the path the user named or, by default, `doc/tech/<slug>.md`
+- Everything else — a design doc, ADR, pipeline spec, runbook, postmortem or explainer —
+  lands at the path the user named or, by default, `doc/tech/<slug>.md`
   (snake case, like its neighbours). `doc/tech/` is read on GitHub, not built into the site,
   so its gate is its own links and code.
 
@@ -165,7 +184,8 @@ The same component has the same name in every diagram and in the prose.
 
 ### 7. Review — the doc you wrote, or the one you were given
 
-Score against [the review rubric](references/review_rubric.md). For your own draft, fix
+Score against [the review rubric](references/review_rubric.md) — for a cheatsheet section or
+an FAQ answer, also its *Interview material* dimensions. For your own draft, fix
 anything below 4 and go again. For `review` mode, do **not** rewrite the doc: return the
 report in the rubric's output format, findings ranked by severity then line, and stop.
 
@@ -196,8 +216,11 @@ decides when the doc is ready.
 - Do not ship a design without monitoring, rollout and rollback, or a pipeline without its
   dedupe key, its backfill story and a data-quality check with a threshold.
 - Do not assign blame in a postmortem. Name the system condition and the missing guard.
-- Do not write an interview FAQ or a classic system-design case here — hand off to
-  `/lc-faq-add` or `/system-design-master case`.
+- Do not place, number or translate a cheatsheet section or FAQ answer by your own rules —
+  `/lc-cheatsheet` and `/lc-faq-add` own that; this skill owns what the section says.
+- Do not write interview material as a textbook: no section without the cue that triggers it,
+  the follow-ups it invites, and the trap it hides.
+- Do not hand a classic system-design interview case to anything but `/system-design-master case`.
 - Do not rewrite a doc in `review` mode; report the findings.
 - Do not touch `data/progress.txt` or README.
 
@@ -231,3 +254,27 @@ decides when the doc is ready.
    unverified.
 8. Hand back the path, the thesis, the four assumptions, two diagrams and the unverified
    figure.
+
+### A cheatsheet section, from the interviewer's side
+
+`/tech-doc-writer cheatsheet monotonic stack next greater element`
+
+1. Type `cheatsheet`. `/lc-cheatsheet`'s step 1 finds `doc/cheatsheet/monotonic_stack.md` by
+   its Scope line; `Template 1: Next Greater Element (Decreasing Stack) — LC 496` exists, so
+   this is a rewrite of that card, slot by slot.
+2. **Recognise** is written as the interviewer plants it — "for each element, the next / previous
+   one that is larger or smaller", "how many days until a warmer one" — with the cue n ≤ 10⁵, so
+   the O(n²) scan is the answer they expect you to reject out loud.
+3. **Key point**, said the way a strong candidate says it before coding: *the stack holds indices
+   whose answer is not known yet, in decreasing value order; each index is pushed and popped once,
+   so the loop is O(n) amortised.*
+4. **Traps** are the ones the interviewer probes: equal values (`>` vs `>=` decides whether
+   duplicates resolve each other), storing values instead of indices when the answer is a
+   distance, forgetting the circular variant needs `2n` passes (LC 503).
+5. **Drill** carries the follow-ups in the order an interviewer escalates — LC 496 ⭐ → LC 503
+   *(circular: two passes, Template 4)* → LC 739 *(answer is a distance, so store indices)* →
+   LC 907 *(count each element's contribution as the minimum)* — each with the one thing that
+   changes from the template.
+6. Snippets smoke-tested, anchors and the 中文 overlay handled by `/lc-cheatsheet`'s steps; the
+   self-review scores *Signal* 5 and *Follow-ups* 4.
+

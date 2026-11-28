@@ -1,6 +1,8 @@
 # Doc templates
 
-One skeleton per doc type. Keep the **required** sections in this order; an *optional* one is
+One skeleton per doc type. `cheatsheet` and `faq` have none here: their shape is
+`doc/cheatsheet/00_template.md`'s cards and `/lc-faq-add`'s numbered sections, filled from
+[the interview lens](interview_lens.md). Keep the **required** sections in this order; an *optional* one is
 dropped rather than padded. Every doc opens the same way:
 
 ```markdown

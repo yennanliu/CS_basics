@@ -790,8 +790,9 @@ repo's trees. It has a card on `agent-skills.html` but no page of its own yet.
 
 `.claude/skills/tech-doc-writer/` writes the documents a senior backend, data or systems
 engineer writes at work — a design doc / RFC, an ADR, a data-pipeline spec, a runbook, a
-postmortem or a technical deep dive — and reviews them. **The steps live in its `SKILL.md`,
-not here.** It is modelled on the `tech-blog-writer` / `blog-reviewer` pair in
+postmortem or a technical deep dive — plus cheatsheet sections and FAQ answers written from
+the FAANG interviewer's and senior SWE's side of the table, and reviews all of them. **The
+steps live in its `SKILL.md`, not here.** It is modelled on the `tech-blog-writer` / `blog-reviewer` pair in
 `yennanliu/yennj12_blog_V4`, with the blog mechanics replaced by engineering-doc ones.
 
 | Type | Answers | Skeleton |
@@ -802,6 +803,8 @@ not here.** It is modelled on the `tech-blog-writer` / `blog-reviewer` pair in
 | `runbook` | this alert fired — what now? | alert → triage tree → mitigate → verify → escalate |
 | `postmortem` | what happened, and what stops it recurring? | summary → impact → timeline → root cause → went well / badly / lucky → action items |
 | `explainer` | how does it really work, and when does it break? | hook → why it is hard → concepts on the ladder → decisions → in practice → when not to use |
+| `cheatsheet` | how do I recognise it, and what will the interviewer probe? | `00_template.md`'s pattern / problem card, each slot filled from the interviewer's side |
+| `faq` | what does a strong candidate say? | 30-second answer → mechanism → trade-off → in production → follow-ups → the trap |
 | `review` | is this doc ready? | seven 1–5 scores, a verdict, findings ranked by severity with line numbers |
 
 The skeletons are `references/doc_templates.md`; `references/review_rubric.md` holds the
@@ -811,14 +814,23 @@ explained on the same ladder — **intuition → mechanism → example → numbe
 lens table (backend / data engineering / systems) decides which numbers and failure modes a
 doc owes.
 
-It writes to the path named, or `doc/tech/<slug>.md`, which is **not built into the site**.
-It hands off rather than overlapping: an interview Q&A goes to `/lc-faq-add`, a classic
-system-design interview case to `/system-design-master case`.
+**`cheatsheet` and `faq` split the work with the filing skills**: `/lc-cheatsheet` and
+`/lc-faq-add` own placement (the Scope line, the card shape, numbering, anchors), the 中文
+overlay and the gates, and this skill runs their steps; what it adds is the content, from
+`references/interview_lens.md` — the cue an interviewer plants in the statement, the invariant
+said before coding, the follow-up ladder in the order it is asked, the traps probed on
+purpose, and for an FAQ the answer as rehearsed speech, scaled by level. The rubric scores
+those as *Signal*, *Follow-ups* and *Traps*.
+
+The other types write to the path named, or `doc/tech/<slug>.md`, which is **not built into
+the site**. A classic system-design interview case still goes to `/system-design-master case`.
 
 ```text
 /tech-doc-writer design rate limiter for the public API
 /tech-doc-writer pipeline daily orders CDC into the lakehouse
 /tech-doc-writer postmortem from these notes      # + paste the notes
+/tech-doc-writer cheatsheet monotonic stack next greater element
+/tech-doc-writer faq kafka consumer rebalancing
 /tech-doc-writer review doc/tech/rate_limiter.md
 ```
 

@@ -7,8 +7,9 @@ change. You do not rewrite the doc.
 
 ## First — read it as its reader
 
-Identify the type (`design`, `adr`, `pipeline`, `runbook`, `postmortem`, `explainer`) and open
-its skeleton in [the doc templates](doc_templates.md). Read the doc once without judging, then
+Identify the type (`design`, `adr`, `pipeline`, `runbook`, `postmortem`, `explainer`,
+`cheatsheet`, `faq`) and open its skeleton in [the doc templates](doc_templates.md) — for the
+last two, the card or answer shape in [the interview lens](interview_lens.md). Read the doc once without judging, then
 write its thesis in one sentence. If you cannot, that is the first finding.
 
 ## Score seven dimensions (1–5)
@@ -25,6 +26,21 @@ write its thesis in one sentence. If you cannot, that is the first finding.
 
 For a `runbook`, **Operability** and **Clarity** are weighted double. For a `postmortem`,
 **Accuracy** is weighted double, and any blame on a person is a blocker.
+
+### Interview material — `cheatsheet` and `faq`
+
+A cheatsheet section or FAQ answer is scored on **Accuracy**, **Clarity** and **Format** above,
+plus three that replace Requirements, Decisions and Operability. Check them against
+[the interview lens](interview_lens.md):
+
+| Dimension | 5 looks like | 1 looks like |
+|---|---|---|
+| **Signal** | Recognise / the 30-second answer gives the statement cue and the claim; the key point is the invariant said before coding | a topic description; the point arrives after the code |
+| **Follow-ups** | the escalation ladder in the order an interviewer asks it, each with what changes | a bare list of LC numbers, or no follow-ups at all |
+| **Traps** | each trap names the input that springs it, including the ones interviewers probe on purpose; the common wrong answer is called out | "watch out for edge cases"; no wrong answer named |
+
+The placement, card shape and translation are judged by `/lc-cheatsheet` and `/lc-faq-add`'s
+own gates (`check_cheatsheet_cards.py`, `zh.js check`), not re-scored here.
 
 **Overall** = weighted mean, one decimal. Verdict:
 
