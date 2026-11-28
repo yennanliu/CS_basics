@@ -95,7 +95,6 @@ function withHeadMetadata(html, url) {
   const tags = [
     `  <link rel="canonical" href="${ORIGIN}${url}">`,
     existing ? null : `  <meta name="description" content="${escAttr(description)}">`,
-    NOINDEX.has(url) ? '  <meta name="robots" content="noindex">' : null,
     `  <meta property="og:type" content="article">`,
     `  <meta property="og:site_name" content="CS_basics">`,
     `  <meta property="og:title" content="${escAttr(title)}">`,
@@ -109,6 +108,14 @@ function withHeadMetadata(html, url) {
   // After </title> so the tags land inside <head> whatever else the page has.
   if (!/<\/title>/.test(html)) return null;
   return html.replace('</title>', `</title>\n${tags}`);
+}
+
+// A NOINDEX page gets its robots tag whether or not the head pass filled it in:
+// 404.html ships its own canonical URL, so withHeadMetadata leaves it alone, and
+// the tag used to be added only there — the 404 page never carried it.
+function withNoindex(html, url) {
+  if (!NOINDEX.has(url) || /<meta name="robots"/.test(html) || !/<\/title>/.test(html)) return html;
+  return html.replace('</title>', '</title>\n  <meta name="robots" content="noindex">');
 }
 
 // ── Release stamp ────────────────────────────────────────────────────────────
@@ -135,6 +142,7 @@ for (const file of pages) {
   } else if (html !== original) {
     patched++;
   }
+  html = withNoindex(html, url);
   const withStamp = withReleaseStamp(html);
   if (withStamp !== html) stamped++;
   if (withStamp !== original) fs.writeFileSync(file, withStamp);

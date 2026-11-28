@@ -473,6 +473,10 @@ console.log('\n== seo / metadata ==');
 for (const f of ['sitemap.xml', 'robots.txt', '404.html']) {
   ok(`${f} exists`, fs.existsSync(path.join(SITE, f)));
 }
+// 404 is served for every unmatched path; indexed, it is a dead end in the
+// results for every query it happens to match.
+ok('404.html is noindex', fs.existsSync(path.join(SITE, '404.html')) &&
+   /<meta name="robots" content="noindex">/.test(read(path.join(SITE, '404.html'))));
 const sitemap = fs.existsSync(`${SITE}/sitemap.xml`) ? read(`${SITE}/sitemap.xml`) : '';
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 ok('sitemap lists the site', sitemapUrls.length > 100, `${sitemapUrls.length} urls`);
