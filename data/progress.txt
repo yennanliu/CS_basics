@@ -1,7 +1,10 @@
+20261129: SQL 50 (done):  | TODO: 1530, 617, 450, 865, 694, 1219, 1353, 696, 388, 797, 437, 114, 926 |  neetcode 150 (ing):  | blind 75:
+
+
 20261128: SQL 50 (done):  | TODO: 1530, 617, 450, 865, 694, 1219, 1353, 696, 388, 797, 437, 114, 926 |  neetcode 150 (ing):  | blind 75:
 
-20261127: SQL 50 (done):  | TODO: 1530, 617, 450, 865, 694, 1219, 1353  |  neetcode 150 (ing):  | blind 75:  124(ok*),213(ok),5(ok),647(again!)
 
+20261127: SQL 50 (done):  | TODO: 1530, 617, 450, 865, 694, 1219, 1353  |  neetcode 150 (ing):  | blind 75:  124(ok*),213(ok),5(ok),647(again!)
 
 
 20261126: SQL 50 (done):  1251(ok**),1280(again),550(again!!!),197(OK*) | TODO: 3964, 713, 1004(todo), 155(todo), 388(todo), 636(todo), 203(todo), 1110(todo)  |  neetcode 150 (ing): 417(again),90(again),131(again), 1448(ok), 286(ok*),853(ok**),567(ok*),138(ok),300(todo) | blind 75: 
