@@ -97,9 +97,8 @@
 - Cheatsheet review
 	
 	- Doing
-		- 動態規劃（DP）
-			- https://yennj12.js.org/CS_basics/cheatsheets/dp.zh.html
-				- `模板 3：區間 DP — LC 312`
+		- BST (Binary Search Tree)（二元搜尋樹）
+			- https://yennj12.js.org/CS_basics/cheatsheets/bst.zh.html
 
 
 	- Done
@@ -119,6 +118,7 @@
 		- 樹的 LCA、距離與路徑問題
 		- 圖論演算法
 		- 樹狀資料結構 — 概念與模式
+		- 動態規劃（DP）
 
 
 
