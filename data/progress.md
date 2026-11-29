@@ -1,6 +1,6 @@
 # Progress
 
-# 2026-11-29
+# 2026-11-30
 
 - TODO:
 	- todo in progress.txt
@@ -99,6 +99,10 @@
 	- Doing
 		- 差分陣列
 			- https://yennj12.js.org/CS_basics/cheatsheets/difference_array.zh.html
+
+		- Matrix Data Structure
+			- https://yennj12.js.org/CS_basics/cheatsheets/matrix.zh.html
+				- 必備的矩陣性質
 
 
 		- Matrix — 實戰題解
