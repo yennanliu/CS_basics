@@ -487,6 +487,13 @@ The classic trap: a daily DAG's run for logical date `2026-11-01` covers the int
 `[2026-11-01, 2026-11-02)` and **starts after** it closes, on 2026-11-02. Queries should use
 `data_interval_start` / `data_interval_end`, not the wall clock.
 
+**Airflow 3 changed this default**: `[scheduler] create_cron_data_intervals` is now `False`, so
+a cron or preset schedule such as `@daily` uses `CronTriggerTimetable`, whose
+`data_interval_start` and `data_interval_end` are both the trigger time — a zero-width
+interval, and an extract filtered on it reads nothing. Pass an explicit
+`CronDataIntervalTimetable` (or set the option back to `True`) when the DAG needs contiguous
+intervals; the DAG below is written for Airflow 2.x semantics.
+
 ### 4-3) A small Airflow 2.x DAG
 
 ```python

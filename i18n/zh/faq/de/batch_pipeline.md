@@ -348,7 +348,7 @@ API（SaaS 來源）：
 | 回補與重跑 | 儲存 |
 | 共用資源的併發限制 | |
 
-<!-- 2c87e8d847d6 -->
+<!-- ed1df04bc2d2 -->
 ### 4-2) 面試官會問的 Airflow 概念
 
 **Airflow DAG 是宣告 task 及其依賴的 Python 程式碼；排程器為每個 data interval 建立一個
@@ -372,6 +372,12 @@ DAG run，並在上游 task 成功時執行每個 task。**
 經典陷阱：每日 DAG 在邏輯日期 `2026-11-01` 的那次執行，涵蓋區間
 `[2026-11-01, 2026-11-02)`，並在區間結束**之後**，也就是 2026-11-02 才開始。查詢應該用
 `data_interval_start` / `data_interval_end`，而不是牆上時鐘。
+
+**Airflow 3 改了這個預設值**：`[scheduler] create_cron_data_intervals` 現在是 `False`，所以
+`@daily` 這類 cron 或預設排程會使用 `CronTriggerTimetable`，它的 `data_interval_start` 與
+`data_interval_end` 都等於觸發時間 —— 寬度為零的區間，用它過濾的抽取會什麼都讀不到。DAG
+需要連續區間時，明確傳入 `CronDataIntervalTimetable`（或把該選項設回 `True`）；下面的 DAG
+是照 Airflow 2.x 的語意寫的。
 
 <!-- 7d8453787022 -->
 ### 4-3) 一個小型的 Airflow 2.x DAG
