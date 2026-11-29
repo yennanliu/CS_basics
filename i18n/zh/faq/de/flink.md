@@ -333,7 +333,7 @@ aligned vs unaligned checkpoint，以及 checkpoint vs savepoint 在
 對 Kafka 來源而言，**重要的 offset 是 checkpoint 裡的那些**。Flink 只在 checkpoint 完成時把
 offset commit 回 Kafka，而且只是為了讓 lag 儀表板能運作；復原時從來不讀它們。
 
-<!-- 7adfc83460bc -->
+<!-- cb505504dbf2 -->
 ### 6-2) 值得記住名字的 checkpoint 設定
 
 | Key（1.20） | 預設 | 該設什麼、為什麼 |
@@ -345,7 +345,7 @@ offset commit 回 Kafka，而且只是為了讓 lag 儀表板能運作；復原�
 | `execution.checkpointing.tolerable-failed-checkpoints` | 未設定（0） | 容許幾次失敗，免得一次慢上傳就重啟 job |
 | `execution.checkpointing.unaligned.enabled` | false | 背壓讓 aligned checkpoint 逾時時打開 |
 | `execution.checkpointing.incremental` | false | 搭配 RocksDB 時打開（1.20 之前是 `state.backend.incremental`） |
-| `execution.checkpointing.externalized-checkpoint-retention` | 取消時刪除 | `RETAIN_ON_CANCELLATION`，讓取消的 job 仍能還原 |
+| `execution.checkpointing.externalized-checkpoint-retention` | `NO_EXTERNALIZED_CHECKPOINTS` —— job 結束時（不論取消或失敗）就刪除 | `RETAIN_ON_CANCELLATION`，讓取消或失敗的 job 仍能還原 |
 
 <!-- 08fbfd76d4c8 -->
 ### 6-3) Savepoint 與升級 job
@@ -550,7 +550,7 @@ sink busy 則是外部系統的極限。
 <!-- bca5212daf72 -->
 ## 10) 記憶體模型與容量規劃 ⭐⭐⭐
 
-<!-- ba9713712b7e -->
+<!-- ff9107186f4a -->
 ### 10-1) TaskManager 記憶體
 
 **設定總量（`taskmanager.memory.process.size`），讓 Flink 自己分配；值得知道的是 heap、
@@ -560,7 +560,7 @@ managed memory（RocksDB 的快取）與網路 buffer。**
 |---|---|---|
 | JVM heap（framework + task） | 剩下的部分 | 使用者程式碼的物件、`hashmap` 狀態 |
 | **Managed memory** | `taskmanager.memory.managed.fraction`（0.4） | RocksDB 的 block cache 與 write buffer、批次的排序與 join |
-| **Network memory** | `taskmanager.memory.network.fraction`（0.1，介於 64 MB 與 1 GB 之間） | subtask 之間的 buffer |
+| **Network memory** | `taskmanager.memory.network.fraction`（0.1，至少 64 MB；預設沒有上限） | subtask 之間的 buffer |
 | JVM metaspace | `taskmanager.memory.jvm-metaspace.size`（256 MB） | 載入的類別 |
 | JVM overhead | `taskmanager.memory.jvm-overhead.fraction`（0.1） | 執行緒、native 函式庫 |
 

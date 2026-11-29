@@ -465,7 +465,7 @@ also reads.**
 |---|---|
 | **HiveServer2** | JDBC / ODBC endpoint; clients connect with `beeline` |
 | **Driver / compiler** | parses HiveQL, plans, optimises (Calcite CBO), produces a DAG |
-| **Execution engine** | **Tez** (the default since Hive 2/3); MapReduce is deprecated; Hive-on-Spark was removed in Hive 4 |
+| **Execution engine** | **Tez** — the default in HDP 3 / CDP, but Apache Hive's own `hive.execution.engine` default stayed `mr` until Hive 4.1, so set it explicitly; MapReduce is deprecated (since Hive 2); Hive-on-Spark was removed in Hive 4 |
 | **Metastore (HMS)** | table schemas, partitions, locations, SerDes — stored in an RDBMS (MySQL / PostgreSQL), served over Thrift |
 | **LLAP** | optional long-lived daemons with caching, for interactive queries |
 

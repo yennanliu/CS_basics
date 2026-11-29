@@ -327,7 +327,7 @@ NodeManager 執行 container，而每個應用程式自帶一個 ApplicationMast
 <!-- 40b140e6b7dc -->
 ## 5) Hive ⭐⭐⭐⭐
 
-<!-- fa30a938c008 -->
+<!-- 970f3604b991 -->
 ### 5-1) 架構與 Metastore
 
 **Hive 在 HDFS 或物件儲存的檔案之上提供 SQL：它把 HiveQL 編譯成 Tez（或 MapReduce）job，
@@ -337,7 +337,7 @@ NodeManager 執行 container，而每個應用程式自帶一個 ApplicationMast
 |---|---|
 | **HiveServer2** | JDBC / ODBC 端點；client 用 `beeline` 連線 |
 | **Driver / 編譯器** | 解析 HiveQL、規劃、最佳化（Calcite CBO），產生 DAG |
-| **執行引擎** | **Tez**（Hive 2/3 起為預設）；MapReduce 已棄用；Hive-on-Spark 在 Hive 4 被移除 |
+| **執行引擎** | **Tez** —— HDP 3 / CDP 的預設，但 Apache Hive 本身的 `hive.execution.engine` 預設到 Hive 4.1 之前都還是 `mr`，所以要明確設定；MapReduce 已棄用（Hive 2 起）；Hive-on-Spark 在 Hive 4 被移除 |
 | **Metastore（HMS）** | 表格 schema、分區、位置、SerDe —— 存在 RDBMS（MySQL / PostgreSQL），透過 Thrift 提供服務 |
 | **LLAP** | 可選的常駐 daemon，帶快取，用於互動式查詢 |
 
