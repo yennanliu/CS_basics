@@ -105,7 +105,6 @@
 		- Python 技巧與慣用寫法
 		- 時間與空間複雜度 — 經典 LC 程式碼逐題解析
 		- 掃描線（Line Sweep）演算法
-		- 0/1 背包 DP（0/1 Knapsack 中文詳解）
 		- 回溯（Backtracking）
 		- 背包 DP（0/1、完全背包、Coin Change）
 		- Prefix Sum (前綴和)
@@ -135,6 +134,7 @@
 		- 動態規劃（DP）
 		- BST (Binary Search Tree)（二元搜尋樹）
 		- Prefix Sum (前綴和)
+		- 0/1 背包 DP（0/1 Knapsack 中文詳解）
 
 
 
