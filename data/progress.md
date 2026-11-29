@@ -99,6 +99,8 @@
 	- Doing
 		- 差分陣列
 			- https://yennj12.js.org/CS_basics/cheatsheets/difference_array.zh.html
+				- 模板 6：覆蓋圖 + 貪婪填補（LC 3964）
+
 
 		- Matrix Data Structure
 			- https://yennj12.js.org/CS_basics/cheatsheets/matrix.zh.html
