@@ -97,17 +97,18 @@
 - Cheatsheet review
 	
 	- Doing
-		- BST (Binary Search Tree)（二元搜尋樹）
-			- https://yennj12.js.org/CS_basics/cheatsheets/bst.zh.html
-				- `模板 6：有序陣列轉平衡 BST — LC 108`
-
-
 		- 差分陣列
+			- https://yennj12.js.org/CS_basics/cheatsheets/difference_array.zh.html
+
+
 		- Prefix Sum (前綴和)
 		- Matrix — 實戰題解
 		- Python 技巧與慣用寫法
 		- 時間與空間複雜度 — 經典 LC 程式碼逐題解析
 		- 掃描線（Line Sweep）演算法
+		- 0/1 背包 DP（0/1 Knapsack 中文詳解）
+		- 回溯（Backtracking）
+		- 背包 DP（0/1、完全背包、Coin Change）
 
 
 
@@ -132,6 +133,7 @@
 		- 圖論演算法
 		- 樹狀資料結構 — 概念與模式
 		- 動態規劃（DP）
+		- BST (Binary Search Tree)（二元搜尋樹）
 
 
 
