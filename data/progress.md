@@ -99,6 +99,7 @@
 	- Doing
 		- BST (Binary Search Tree)（二元搜尋樹）
 			- https://yennj12.js.org/CS_basics/cheatsheets/bst.zh.html
+				- `模板 6：有序陣列轉平衡 BST — LC 108`
 
 
 		- 差分陣列
