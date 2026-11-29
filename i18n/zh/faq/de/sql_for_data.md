@@ -163,7 +163,7 @@
 - `WHERE status <> 'paid'` 也會丟掉 `status` 為 `NULL` 的列。如果這些列應該保留，就明說：
   `WHERE status IS DISTINCT FROM 'paid'`。
 
-<!-- 262bb4608de2 -->
+<!-- 19146b6922b8 -->
 ### 3-2) `NOT IN` 陷阱、`IS DISTINCT FROM`、`COALESCE`
 
 **只要子查詢產生一個 `NULL`，`x NOT IN (subquery)` 就完全不回傳任何列，
@@ -173,7 +173,7 @@
 
 | 工具 | 作用 |
 |---|---|
-| `a IS DISTINCT FROM b` | 對 `NULL` 安全的 `<>`：兩個 `NULL` 視為相等，`NULL` 對上一個值視為不同（Snowflake / Spark 另有 `<=>` 或 `EQUAL_NULL`） |
+| `a IS DISTINCT FROM b` | 對 `NULL` 安全的 `<>`：兩個 `NULL` 視為相等，`NULL` 對上一個值視為不同。它的反面——對 `NULL` 安全的 `=`——是 `IS NOT DISTINCT FROM`，在 Spark / MySQL 寫作 `<=>`、在 Snowflake 寫作 `EQUAL_NULL(a, b)`，所以 `NOT (a <=> b)` 才是 `IS DISTINCT FROM` |
 | `COALESCE(a, b, c)` | 第一個非 `NULL` 的參數 |
 | `NULLIF(a, b)` | `a = b` 時為 `NULL`，否則為 `a` —— `x / NULLIF(y, 0)` 避免除以零 |
 

@@ -285,8 +285,11 @@ turn `NOT IN` into an anti-join and runs it as a filter against a hashed subplan
 **Follow-up — which is faster on your database, and how would you check?** Do not argue from
 memory; run `EXPLAIN ANALYZE` on both and compare the plan shape and actual time. In
 PostgreSQL both good forms show a `Hash Anti Join`; `NOT IN` shows `Filter: (NOT (hashed
-SubPlan 1))`. In Spark, `EXPLAIN FORMATTED` shows `LeftAnti` for both good forms, and a
-`BroadcastNestedLoopJoin` for a `NOT IN` against a nullable column — the slowest join Spark has.
+SubPlan 1))`. In Spark, `EXPLAIN FORMATTED` shows `LeftAnti` for both good forms. A `NOT IN` against a nullable
+column must be a null-aware anti join: since Spark 3.1 a single-column one with a small
+subquery side becomes a null-aware `BroadcastHashJoin` (`spark.sql.optimizeNullAwareAntiJoin`),
+and anything else — several columns, or a subquery too big to broadcast — falls back to a
+`BroadcastNestedLoopJoin`, the slowest join Spark has.
 
 ### 3-3) Exploding joins and the Cartesian product
 
@@ -679,8 +682,8 @@ day.
 **Follow-up — `COUNT(DISTINCT)` is expensive on a big table. How do you cut the cost?**
 
 1. **Approximate it**: `approx_count_distinct` (Spark, BigQuery `APPROX_COUNT_DISTINCT`,
-   Snowflake `APPROX_COUNT_DISTINCT`) uses HyperLogLog — a few KB of state per group and an
-   error around 1–2 %. Fine for a dashboard, not for billing.
+   Snowflake `APPROX_COUNT_DISTINCT`) uses HyperLogLog — a few KB of state per group and a
+   relative error of about 1–5 % depending on the precision (Spark's default `rsd` is 0.05). Fine for a dashboard, not for billing.
 2. **Pre-aggregate to the user-day grain** once — one row per `(date, user_id)` with
    `visited` / `purchased` flags — and count rows from that table. The distinct work happens
    once, in the pipeline, not in every dashboard query.
@@ -1013,7 +1016,8 @@ Lin (2) manages Ned (4) and Oli (5).
   nothing. `UNION ALL`, not `UNION`, unless you want duplicates removed every pass.
 - **Cycles** — if A manages B and B manages A, the recursion never ends. The `path` array
   stops it at the first repeat; PostgreSQL 14+ also has the built-in `CYCLE employee_id SET
-  is_cycle USING path` clause. A depth limit alone stops it too, but silently returns wrong
+  is_cycle USING cycle_path` clause (the `USING` column needs a new name: `path` is already
+  taken here, and PostgreSQL rejects the query). A depth limit alone stops it too, but silently returns wrong
   rows, so use it only as a backstop.
 - **The other direction** — the chain *up* to the CEO is the same query with the join flipped
   (`e.employee_id = r.manager_id`).
@@ -1706,7 +1710,7 @@ and [`sql_for_data.md`](./sql_for_data.md) §7-16 have more.
 | Sort-merge join | joining two large tables | a shuffle and a sort of both sides; sensitive to skew |
 | Bucketing | re-shuffling the same join every day | both sides bucketed on the key with compatible bucket counts; engine-specific |
 | Materialised view | recomputing the same aggregate per query | refresh cost and staleness |
-| Approximate aggregation | the cost of exact distinct counts | the answer is approximate (~1–2 %); not for money |
+| Approximate aggregation | the cost of exact distinct counts | the answer is approximate (~1–5 %, set by the sketch's precision); not for money |
 
 Three pairs that come up as one-line questions:
 
