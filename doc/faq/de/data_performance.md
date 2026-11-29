@@ -200,7 +200,7 @@ platform; process what changed and precompute what is read often.**
 | **Incremental load + `MERGE`** | nightly full rebuild | needs a reliable change marker or CDC |
 | **Partition overwrite** of the days that changed | rebuilding the table | the job must be idempotent per partition |
 | **Materialised views / summary tables** | dashboards scanning detail | refresh cost and staleness |
-| **Approximate aggregates** (`approx_count_distinct`, HLL sketches) | exact `COUNT(DISTINCT)` | ~1–2% error, stated up front |
+| **Approximate aggregates** (`approx_count_distinct`, HLL sketches) | exact `COUNT(DISTINCT)` | a few percent error, stated up front — Spark's default `rsd` is 5%, Trino's `approx_distinct` 2.3% |
 | **Built-in functions** | Python UDFs | a UDF blocks code generation and costs serialisation per row |
 
 ### 3-4) Write less

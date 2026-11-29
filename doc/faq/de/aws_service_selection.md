@@ -352,7 +352,7 @@ schedules, dependencies and backfills; EventBridge to start things when somethin
 | Strong at | calling AWS services, branching, retries with backoff, parallel and map steps | dependencies across many tasks, schedules, `catchup` and backfills, sensors, a large operator library | reacting to events, cron-style schedules |
 | Retries | per state, declarative | per task, in the operator | per target, with a DLQ |
 | Waits for a job | built in (`.sync` integrations for Glue, EMR, Athena, ECS) | operators and sensors | no — it only starts the target |
-| Operations | none, pay per transition | an always-on environment, Airflow upgrades | none |
+| Operations | none, pay per transition | an always-on environment, Airflow upgrades (MWAA Serverless: pay per task run) | none |
 | Fits | serverless pipelines made of AWS services | a team already on Airflow, hundreds of DAGs | the trigger in front of either |
 
 ### 7-2) Choosing ⭐⭐⭐⭐
@@ -364,7 +364,9 @@ schedules, dependencies and backfills; EventBridge to start things when somethin
   processing.
 - **Many interdependent pipelines, schedules, backfills of past dates, cross-system tasks** →
   **MWAA.** Backfilling a date range is what Airflow is built around; the price is an
-  environment that runs, and costs, around the clock.
+  environment that runs, and costs, around the clock. **MWAA Serverless** (Nov 2025) drops the
+  standing environment and bills only for task run time, but supports only the AWS provider's
+  operators — check that the DAGs fit before counting on it.
 - **"Run when the file lands" or "every day at 02:00"** → **EventBridge** (rule or Scheduler)
   starting a state machine, a Glue job or a Lambda. It does not track a multi-step workflow.
 

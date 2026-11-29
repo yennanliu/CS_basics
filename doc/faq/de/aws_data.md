@@ -657,7 +657,7 @@ deletes, zero-ETL when the destination is Redshift.**
 | **Snapshot export to S3** | per snapshot | none | as of the snapshot | Parquet output; good for an initial load or nightly full copy |
 | **AWS DMS full load + CDC** | seconds to minutes | reads the binlog / WAL | **yes** | writes to S3 (Parquet / CSV with an `Op` column), Kinesis or MSK |
 | **Debezium on MSK Connect** | seconds | reads the binlog / WAL | **yes** | Kafka-native; see [kafka.md](./kafka.md) |
-| **Zero-ETL integration** | near real time | managed | **yes** | Aurora / RDS → Redshift with no pipeline to run; Redshift only |
+| **Zero-ETL integration** | near real time | managed | **yes** | Aurora / RDS → Redshift with no pipeline to run; since 2025 also Aurora / RDS MySQL and Aurora PostgreSQL → a SageMaker lakehouse (S3, Iceberg). A managed replica, not a lake you shape |
 
 ```text
 DMS CDC into S3, landed then merged:
