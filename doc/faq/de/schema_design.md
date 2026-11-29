@@ -401,7 +401,8 @@ ALTER TABLE invoice ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation ON invoice
     USING (tenant_id = current_setting('app.tenant_id')::BIGINT);
--- the application runs SET app.tenant_id = '42' per connection / transaction
+-- the application runs SET LOCAL app.tenant_id = '42' inside each transaction; a plain
+-- (session) SET survives on a pooled connection and leaks to the next tenant's request
 -- the table owner bypasses policies unless: ALTER TABLE invoice FORCE ROW LEVEL SECURITY;
 ```
 
@@ -666,6 +667,9 @@ OPTIMIZE lake.events WHERE event_date = '2026-11-01' ZORDER BY (user_id);
 
 Putting `event_date` in the `MERGE` condition limits the match to the partitions in the batch
 instead of the whole table — which assumes a replayed event keeps its original `event_time`.
+The `MERGE` only compares the batch against the table, so `staging_events` must be deduped on
+`event_id` first (`ROW_NUMBER()` or `dropDuplicates`): two copies of one event inside the same
+batch both miss the target and are both inserted.
 
 ---
 
@@ -710,5 +714,8 @@ A: In a semi-structured column at the raw layer; fields that are filtered, joine
 aggregated get promoted to typed columns in the cleaned layer.
 
 **Q: What breaks a Kafka consumer, schema-wise?**
-A: Removing or retyping a field it reads, or a producer registering an incompatible schema —
-which a Schema Registry in `BACKWARD` or `FULL` mode rejects at registration time.
+A: Removing or retyping a field it reads, or a producer registering an incompatible schema.
+A Schema Registry rejects that at registration time only in a mode that protects *old*
+readers: `FORWARD` or `FULL` when producers deploy first. The default `BACKWARD` only promises
+that upgraded consumers can read old data, so it accepts deleting a field that a consumer still
+on the old schema needs.
