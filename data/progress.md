@@ -100,6 +100,11 @@
 		- 差分陣列
 			- https://yennj12.js.org/CS_basics/cheatsheets/difference_array.zh.html
 
+		- Prefix Sum (前綴和)
+			- https://yennj12.js.org/CS_basics/cheatsheets/prefix_sum.zh.html
+				- 模式 6：先轉換再計數 — LC 1248
+
+
 
 		- Prefix Sum (前綴和)
 		- Matrix — 實戰題解
