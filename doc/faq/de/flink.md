@@ -481,7 +481,7 @@ recovery never reads them.
 | `execution.checkpointing.tolerable-failed-checkpoints` | unset (0) | allow a few, so one slow upload does not restart the job |
 | `execution.checkpointing.unaligned.enabled` | false | on, when backpressure makes aligned checkpoints time out |
 | `execution.checkpointing.incremental` | false | on with RocksDB (`state.backend.incremental` before 1.20) |
-| `execution.checkpointing.externalized-checkpoint-retention` | delete on cancel | `RETAIN_ON_CANCELLATION`, so a cancelled job can still restore |
+| `execution.checkpointing.externalized-checkpoint-retention` | `NO_EXTERNALIZED_CHECKPOINTS` — deleted when the job ends, cancelled or failed | `RETAIN_ON_CANCELLATION`, so a cancelled or failed job can still restore |
 
 ### 6-3) Savepoints and upgrading a job
 
@@ -739,7 +739,7 @@ knowing are the heap, managed memory (RocksDB's cache), and network buffers.**
 |---|---|---|
 | JVM heap (framework + task) | what remains | user code objects, `hashmap` state |
 | **Managed memory** | `taskmanager.memory.managed.fraction` (0.4) | RocksDB block cache and write buffers, batch sorts and joins |
-| **Network memory** | `taskmanager.memory.network.fraction` (0.1, between 64 MB and 1 GB) | buffers between subtasks |
+| **Network memory** | `taskmanager.memory.network.fraction` (0.1, at least 64 MB; no upper cap by default) | buffers between subtasks |
 | JVM metaspace | `taskmanager.memory.jvm-metaspace.size` (256 MB) | loaded classes |
 | JVM overhead | `taskmanager.memory.jvm-overhead.fraction` (0.1) | threads, native libraries |
 
