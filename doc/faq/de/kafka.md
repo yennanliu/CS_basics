@@ -742,7 +742,7 @@ consumers can read it and any of them can replay it.**
 | Storage | brokers own partitions (plus tiered storage) | stateless brokers + BookKeeper storage | managed shards |
 | Scaling unit | partition | partition / segment | shard |
 | Multi-tenancy, geo-replication | via tooling (MirrorMaker 2, Cluster Linking) | built in | cross-region via your own replication |
-| Queue semantics | consumer groups only (share groups, KIP-932, are arriving in 4.x) | streaming **and** queue subscriptions | no |
+| Queue semantics | share groups (KIP-932): early access in 4.0, production-ready in 4.2; no per-partition ordering | streaming **and** queue subscriptions | no |
 | Ops | self-managed or managed (MSK, Confluent Cloud) | self-managed or managed | fully managed, AWS only |
 | Retention | configurable, unbounded with tiering | configurable, tiered | 24 h default, up to 365 days |
 

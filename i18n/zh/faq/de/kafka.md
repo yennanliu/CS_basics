@@ -627,7 +627,7 @@ CDC 發布它 —— 永遠不要把寫 DB 和寫 Kafka 當成兩個分開的步
 | 逐訊息路由 / 優先順序 | 沒有 | 有 | 有限 |
 | 強項 | 事件流、fan-out、CDC、重播 | 任務佇列、路由、RPC 式的工作 | serverless、零維運的佇列 |
 
-<!-- 5fbda40e0695 -->
+<!-- f9134d22444b -->
 ### 16-2) Kafka vs Pulsar vs Kinesis
 
 | | Kafka | Apache Pulsar | Amazon Kinesis Data Streams |
@@ -635,7 +635,7 @@ CDC 發布它 —— 永遠不要把寫 DB 和寫 Kafka 當成兩個分開的步
 | 儲存 | broker 擁有 partition（加上分層儲存） | 無狀態 broker + BookKeeper 儲存 | 託管的 shard |
 | 擴展單位 | partition | partition / segment | shard |
 | 多租戶、跨地域複製 | 靠工具（MirrorMaker 2、Cluster Linking） | 內建 | 跨區域要自己做複製 |
-| 佇列語意 | 只有 consumer group（share group，KIP-932，正在 4.x 推出） | 串流**與**佇列訂閱都有 | 沒有 |
+| 佇列語意 | share group（KIP-932）：4.0 為 early access，4.2 起可用於正式環境；不保證 partition 內的順序 | 串流**與**佇列訂閱都有 | 沒有 |
 | 維運 | 自管或託管（MSK、Confluent Cloud） | 自管或託管 | 全託管，只在 AWS |
 | Retention | 可設定，有分層時無上限 | 可設定、分層 | 預設 24 小時，最長 365 天 |
 
