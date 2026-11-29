@@ -329,7 +329,7 @@ Redshift Spectrum 把兩邊 JOIN 起來。
 <!-- 18a04effc897 -->
 ## 7) 工作流編排：Step Functions、MWAA 還是 EventBridge ⭐⭐⭐⭐
 
-<!-- 2dcd5fd1c0e9 -->
+<!-- f1d740edd775 -->
 ### 7-1) 比較
 
 **「由 AWS 服務呼叫組成的工作流用 Step Functions；有排程、相依關係與回補（backfill）的資料管線用
@@ -341,17 +341,18 @@ MWAA；某件事發生時要啟動東西，用 EventBridge。」**
 | 擅長 | 呼叫 AWS 服務、分支、帶 backoff 的重試、parallel 與 map 步驟 | 大量任務之間的相依、排程、`catchup` 與回補、sensor、龐大的 operator 函式庫 | 回應事件、cron 式排程 |
 | 重試 | 每個 state，宣告式 | 每個 task，在 operator 裡 | 每個 target，搭配 DLQ |
 | 等待 job 完成 | 內建（Glue、EMR、Athena、ECS 的 `.sync` 整合） | operator 與 sensor | 不會 —— 只負責啟動 target |
-| 維運 | 無，依狀態轉換次數付費 | 永遠開著的環境、Airflow 升級 | 無 |
+| 維運 | 無，依狀態轉換次數付費 | 永遠開著的環境、Airflow 升級（MWAA Serverless：依 task 執行付費） | 無 |
 | 適合 | 由 AWS 服務組成的 serverless 管線 | 已經在用 Airflow、有數百個 DAG 的團隊 | 放在兩者前面當觸發器 |
 
-<!-- 3eee5da7f6f2 -->
+<!-- 96fbc334cb08 -->
 ### 7-2) 怎麼選 ⭐⭐⭐⭐
 
 - **幾個 AWS 步驟，加上分支與重試**（啟動 Glue job、等待、跑 Athena、通知）→ **Step Functions。**
   Standard workflow 最長可跑一年，每次嘗試中每個步驟只執行一次 —— 但 `Retry` policy 會重跑失敗的
   task，所以 task 的副作用（一次寫入、啟動一個 job）仍必須是冪等的。Express workflow 用於短時間、大量的事件處理。
 - **許多互相依賴的管線、排程、回補過去的日期、跨系統的任務** → **MWAA。** 回補一段日期範圍正是
-  Airflow 的核心設計；代價是一個全天候運行、全天候計費的環境。
+  Airflow 的核心設計；代價是一個全天候運行、全天候計費的環境。**MWAA Serverless**（2025 年 11 月）
+  拿掉了常駐環境、只依 task 執行時間計費，但只支援 AWS provider 的 operator —— 先確認 DAG 合用，再把它算進來。
 - **「檔案落地時執行」或「每天 02:00 執行」** → 用 **EventBridge**（rule 或 Scheduler）啟動
   state machine、Glue job 或 Lambda。它不追蹤多步驟的工作流。
 

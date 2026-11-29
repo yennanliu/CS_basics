@@ -456,7 +456,7 @@ failover 都替你處理好。Aurora 是 AWS 自己的引擎（相容 MySQL 與 
 | Failover | 自動，DNS endpoint 切換 | 手動 promote | 自動 |
 | 跨 region | 否 | 可 | Aurora Global Database |
 
-<!-- 0147f060fbc2 -->
+<!-- 62239bd33809 -->
 ### 6-3) 把資料從 RDS 取出 ⭐⭐⭐⭐⭐
 
 **依新鮮度、以及是否需要刪除事件來選：小表用 JDBC 拉取，一次性或夜間複本用 snapshot export，
@@ -468,7 +468,7 @@ failover 都替你處理好。Aurora 是 AWS 自己的引擎（相容 MySQL 與 
 | **Snapshot export to S3** | 每個 snapshot 一次 | 無 | 以 snapshot 當下為準 | 輸出 Parquet；適合初始載入或夜間全量複本 |
 | **AWS DMS 全量載入 + CDC** | 數秒到數分鐘 | 讀 binlog / WAL | **是** | 寫到 S3（帶 `Op` 欄的 Parquet / CSV）、Kinesis 或 MSK |
 | **MSK Connect 上的 Debezium** | 數秒 | 讀 binlog / WAL | **是** | Kafka 原生；見 [kafka.md](./kafka.md) |
-| **Zero-ETL 整合** | 近即時 | 託管 | **是** | Aurora / RDS → Redshift，不必自己跑管線；只限 Redshift |
+| **Zero-ETL 整合** | 近即時 | 託管 | **是** | Aurora / RDS → Redshift，不必自己跑管線；2025 年起 Aurora / RDS MySQL 與 Aurora PostgreSQL 也能 → SageMaker lakehouse（S3、Iceberg）。它是託管的複本，不是一個由你塑形的 lake |
 
 <!--CODE-->
 

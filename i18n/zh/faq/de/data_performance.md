@@ -185,7 +185,7 @@ row group 與欄位。**
   [`./spark.md`](./spark.md#7-3-data-skew-spotting-it-and-fixing-it)。
 - 資料本來就唯一時，避免用 `DISTINCT` 與（會去重的）`UNION` —— 兩者都是隱藏的 shuffle。
 
-<!-- 2540122b899c -->
+<!-- 8dfe3ff3d1c8 -->
 ### 3-3) 少算：增量與預先計算
 
 **為了加一天的資料而重算一整年的歷史，是批次平台最常見的浪費；只處理有變動的部分，並預先
@@ -196,7 +196,7 @@ row group 與欄位。**
 | **增量載入 + `MERGE`** | 每晚整批重建 | 需要可靠的變更標記或 CDC |
 | 只對有變動的日期做 **partition overwrite** | 重建整張資料表 | job 必須對每個分區具冪等性 |
 | **Materialised view / 彙總表** | 掃描明細的儀表板 | 刷新成本與資料過時 |
-| **近似聚合**（`approx_count_distinct`、HLL sketch） | 精確的 `COUNT(DISTINCT)` | 約 1–2% 的誤差，事先說明 |
+| **近似聚合**（`approx_count_distinct`、HLL sketch） | 精確的 `COUNT(DISTINCT)` | 幾個百分點的誤差，事先說明 —— Spark 預設的 `rsd` 是 5%，Trino 的 `approx_distinct` 是 2.3% |
 | **內建函式** | Python UDF | UDF 會擋住 code generation，而且每一列都有序列化成本 |
 
 <!-- bbd38aa79010 -->
