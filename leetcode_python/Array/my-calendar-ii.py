@@ -38,62 +38,116 @@ At most 1000 calls will be made to book.
 
 """
 
-# V0 
-
-# V1 
-# https://blog.csdn.net/fuxuemingzhu/article/details/82820204
-# IDEA : GREEDY 
-# time = O(n^2)
+# V0
+# IDEA : SCAN LINE (SWEEP LINE OVER BOUNDARY DELTAS)
+#
+#   Record each booking as +1 at its start and -1 at its end, keyed by time.
+#   Walking the keys in ascending order and summing the deltas gives how many
+#   bookings are active on each stretch between two boundaries. A new booking
+#   is legal exactly when that running count never reaches 3.
+#
+#   So: add the new booking's deltas tentatively, sweep, and if any point hits
+#   3, undo the two deltas and return False.
+#
+#   Intervals are half-open [start, end): at a time where one booking ends and
+#   another starts, the -1 and +1 sit on the SAME key and cancel before the
+#   check, so touching bookings never count as overlapping.
+#
+#   e.g. booked [10,20), [10,40); try [5,15)
+#        deltas 5:+1 10:+2 15:-1 20:-1 40:-1
+#        running 1 -> 3  -> triple booking at [10,15) -> undo, False
+#
+# time = O(n log n) per book call (sort the boundaries), n = bookings so far
 # space = O(n)
 class MyCalendarTwo(object):
 
-    def __init__(self):
-        # every booked interval 
-        self.booked = list()
-        # every overlap interval 
-        self.overlaped = list()
+    MAX_OVERLAP = 2  # double booking is allowed, triple is not
 
-    def book(self, start, end):
+    def __init__(self):
+        # time -> net change in the number of active bookings at that time
+        self.delta = {}
+
+    def book(self, startTime, endTime):
         """
-        :type start: int
-        :type end: int
+        :type startTime: int
+        :type endTime: int
         :rtype: bool
         """
-        for os, oe in self.overlaped:
-            if max(os, start) < min(oe, end):
+        # tentatively add the booking
+        self._add(startTime, 1)
+        self._add(endTime, -1)
+
+        # sweep the boundaries left to right, tracking active bookings
+        active = 0
+        for time in sorted(self.delta):
+            active += self.delta[time]
+            # NOTE !!! check right after applying a key's delta: `active` is the
+            #          count on the stretch that starts at `time`
+            if active > self.MAX_OVERLAP:
+                # roll back, so a rejected booking leaves no trace
+                self._add(startTime, -1)
+                self._add(endTime, 1)
                 return False
-        for bs, be in self.booked:
-            ss = max(bs, start)
-            ee = min(be, end)
-            if ss < ee:
-                self.overlaped.append((ss, ee))
-        self.booked.append((start, end))
+
         return True
+
+    def _add(self, time, change):
+        """Apply `change` at `time`, dropping keys whose net delta is 0."""
+        new_value = self.delta.get(time, 0) + change
+        if new_value == 0:
+            del self.delta[time]
+        else:
+            self.delta[time] = new_value
+
+
+# V1
+# https://blog.csdn.net/fuxuemingzhu/article/details/82820204
+# IDEA : TWO LISTS - BOOKED INTERVALS + DOUBLE-BOOKED INTERVALS
+#
+#   Keep every accepted booking, plus every stretch that is already covered
+#   twice. A new booking is a triple booking iff it overlaps a double-booked
+#   stretch. Otherwise accept it, and record its overlap with each existing
+#   booking as a new double-booked stretch.
+#
+#   Two half-open intervals [a, b) and [c, d) overlap iff max(a, c) < min(b, d);
+#   that max/min pair is also the overlap itself.
+#
+#   NOTE : no sort per call, so in practice it is as fast as V0 at n <= 1000;
+#          V0 is the one that generalises (LC 732 asks for the max overlap)
+#
+# time = O(n) per book call, n = bookings so far (the double-booked list is O(n^2)
+#        in the worst case, but stays small in practice)
+# space = O(n^2) worst case
+class MyCalendarTwo2(object):
+
+    def __init__(self):
+        # every accepted booking, as (start, end)
+        self.booked = []
+        # every stretch already covered by exactly two bookings
+        self.double_booked = []
+
+    def book(self, startTime, endTime):
+        """
+        :type startTime: int
+        :type endTime: int
+        :rtype: bool
+        """
+        # a third booking on a double-booked stretch is not allowed
+        for start, end in self.double_booked:
+            if max(start, startTime) < min(end, endTime):
+                return False
+
+        # accept: each overlap with an existing booking is now double-booked
+        for start, end in self.booked:
+            overlap_start = max(start, startTime)
+            overlap_end = min(end, endTime)
+            if overlap_start < overlap_end:
+                self.double_booked.append((overlap_start, overlap_end))
+
+        self.booked.append((startTime, endTime))
+        return True
+
+
 # Your MyCalendarTwo object will be instantiated and called as such:
 # obj = MyCalendarTwo()
-# param_1 = obj.book(start,end)
-
-# V2
-# time = O(n^2)
-# space = O(n)
-class MyCalendarTwo(object):
-
-    def __init__(self):
-        self.__overlaps = []
-        self.__calendar = []
-
-
-    def book(self, start, end):
-        """
-        :type start: int
-        :type end: int
-        :rtype: bool
-        """
-        for i, j in self.__overlaps:
-            if start < j and end > i:
-                return False
-        for i, j in self.__calendar:
-            if start < j and end > i:
-                self.__overlaps.append((max(start, i), min(end, j)))
-        self.__calendar.append((start, end))
-        return True
+# param_1 = obj.book(startTime,endTime)
