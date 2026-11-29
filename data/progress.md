@@ -100,13 +100,7 @@
 		- 差分陣列
 			- https://yennj12.js.org/CS_basics/cheatsheets/difference_array.zh.html
 
-		- Prefix Sum (前綴和)
-			- https://yennj12.js.org/CS_basics/cheatsheets/prefix_sum.zh.html
-				- 模式 6：先轉換再計數 — LC 1248
 
-
-
-		- Prefix Sum (前綴和)
 		- Matrix — 實戰題解
 		- Python 技巧與慣用寫法
 		- 時間與空間複雜度 — 經典 LC 程式碼逐題解析
@@ -114,6 +108,7 @@
 		- 0/1 背包 DP（0/1 Knapsack 中文詳解）
 		- 回溯（Backtracking）
 		- 背包 DP（0/1、完全背包、Coin Change）
+		- Prefix Sum (前綴和)
 
 
 
@@ -139,6 +134,7 @@
 		- 樹狀資料結構 — 概念與模式
 		- 動態規劃（DP）
 		- BST (Binary Search Tree)（二元搜尋樹）
+		- Prefix Sum (前綴和)
 
 
 
@@ -201,6 +197,24 @@
 
 
 	- 差分陣列
+		
+
+		- 模式 8：前綴最大值
+			- https://yennj12.js.org/CS_basics/cheatsheets/prefix_sum.zh.html#%E6%A8%A1%E5%BC%8F-8%E5%89%8D%E7%B6%B4%E6%9C%80%E5%A4%A7%E5%80%BC
+
+			- 769
+			- 768
+			- 978
+			- 2012
+
+		- 模式 9：前綴 + 後綴拆分
+			- https://yennj12.js.org/CS_basics/cheatsheets/prefix_sum.zh.html#%E6%A8%A1%E5%BC%8F-9%E5%89%8D%E7%B6%B4--%E5%BE%8C%E7%B6%B4%E6%8B%86%E5%88%86
+
+			- 2017
+			- 724
+			- 238
+			- 2906
+
 
 		- 模板 5：搭配座標壓縮的最佳化版
 
