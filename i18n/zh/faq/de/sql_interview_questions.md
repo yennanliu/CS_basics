@@ -135,7 +135,7 @@ hint 強制。1 億個客戶放不下 —— 但 `customers WHERE country = 'TW'
 （`AND o.order_date >= c.valid_from AND (o.order_date < c.valid_to OR
 c.valid_to IS NULL)`）。
 
-<!-- c565aaf24657 -->
+<!-- bffc964c4e82 -->
 ### 3-2) Q3 —— 從未下過訂單的客戶
 
 **「這是 anti-join：我預設用 `NOT EXISTS`，因為不論 NULL 如何它都是對的，而且每個主流
@@ -158,7 +158,9 @@ anti-join，只能拿它去比對一個 hash 過的 subplan 來過濾。
 **追問 —— 在你的資料庫上哪個比較快？怎麼驗證？** 別憑記憶爭論；對兩者都跑 `EXPLAIN ANALYZE`，
 比較計畫形狀與實際時間。在 PostgreSQL 中兩種好寫法都顯示 `Hash Anti Join`；`NOT IN` 則顯示
 `Filter: (NOT (hashed SubPlan 1))`。在 Spark 中，`EXPLAIN FORMATTED` 對兩種好寫法都顯示
-`LeftAnti`，而對可為 NULL 欄位的 `NOT IN` 則顯示 `BroadcastNestedLoopJoin` —— Spark 最慢的 join。
+`LeftAnti`。對可為 NULL 欄位的 `NOT IN` 必須是 null-aware anti join：自 Spark 3.1 起，單一欄位且
+子查詢端夠小的情況會變成 null-aware 的 `BroadcastHashJoin`（`spark.sql.optimizeNullAwareAntiJoin`），
+其他情況 —— 多個欄位，或子查詢大到無法 broadcast —— 則退回 `BroadcastNestedLoopJoin`，Spark 最慢的 join。
 
 <!-- b9409942996d -->
 ### 3-3) 爆炸的 join 與笛卡兒積
@@ -327,7 +329,7 @@ watermark 在 §10-1。
 <!-- ccc0e0c690cf -->
 ## 6) 聚合與分析型 SQL ⭐⭐⭐⭐
 
-<!-- 6dfc1cd2f110 -->
+<!-- 787e117d361e -->
 ### 6-1) Q6 —— 每日訪客數、購買人數與轉換率
 
 **「一次掃表就用條件式 distinct count 算出來，除法用 `NULLIF`，讓沒有訪客的那天回傳 `NULL` 而不
@@ -367,7 +369,7 @@ watermark 在 §10-1。
 **追問 —— 大表上的 `COUNT(DISTINCT)` 很貴，怎麼降成本？**
 
 1. **用近似值**：`approx_count_distinct`（Spark；BigQuery 的 `APPROX_COUNT_DISTINCT`；Snowflake 的
-   `APPROX_COUNT_DISTINCT`）用的是 HyperLogLog —— 每個群組只需幾 KB 狀態，誤差約 1–2 %。用在
+   `APPROX_COUNT_DISTINCT`）用的是 HyperLogLog —— 每個群組只需幾 KB 狀態，相對誤差約 1–5 %，取決於精度設定（Spark 預設的 `rsd` 是 0.05）。用在
    dashboard 可以，用在計費不行。
 2. **先預聚合到「使用者 × 日」的粒度**，只做一次 —— 每個 `(date, user_id)` 一列，帶 `visited` /
    `purchased` 旗標 —— 然後從那張表數列數。distinct 的工作在 pipeline 裡做一次，而不是每個
@@ -517,7 +519,7 @@ pipeline 沒有跑？」**
 <!-- 9d420d83b86d -->
 ## 8) 遞迴 CTE：階層資料 ⭐⭐⭐
 
-<!-- 5845ef50767f -->
+<!-- d8db3040a5b3 -->
 ### 8-1) 某個主管底下所有直接與間接的部屬
 
 **「遞迴 CTE：anchor 是那位主管，遞迴成員 join 主管已經在結果裡的員工，當某一輪沒有新增任何列
@@ -530,7 +532,8 @@ Lin（2）管理 Ned（4）與 Oli（5）。
 - **它怎麼執行** —— anchor 產生第一個工作集；每一輪把工作集 join 到 `employees`，新的列成為下一個
   工作集；某一輪什麼都沒回傳時結束。用 `UNION ALL` 而不是 `UNION`，除非你要每一輪都去重。
 - **環路** —— 如果 A 管 B、B 又管 A，遞迴永遠不會結束。`path` 陣列在第一次重複時就擋下；
-  PostgreSQL 14+ 也有內建的 `CYCLE employee_id SET is_cycle USING path` 子句。只靠深度上限也能
+  PostgreSQL 14+ 也有內建的 `CYCLE employee_id SET is_cycle USING cycle_path` 子句（`USING` 的欄位要取新名字：這裡 `path` 已被
+  使用，PostgreSQL 會拒絕這個查詢）。只靠深度上限也能
   停下來，但會默默回傳錯的列，所以只把它當最後防線。
 - **另一個方向** —— 往*上*到 CEO 的那條鏈，是把 join 反過來的同一個查詢
   （`e.employee_id = r.manager_id`）。
@@ -937,7 +940,7 @@ key 都在它的 dimension 裡）、新鮮度（最新的時間戳夠近），�
 
 ---
 
-<!-- 756e86948c84 -->
+<!-- 5472c74459be -->
 ## 11) 效能速查表 ⭐⭐⭐⭐
 
 | 技術 | 解決什麼 | 要注意 |
@@ -949,7 +952,7 @@ key 都在它的 dimension 裡）、新鮮度（最新的時間戳夠近），�
 | Sort-merge join | join 兩張大表 | 兩邊都要 shuffle 與排序；對 skew 敏感 |
 | Bucketing | 每天重複 shuffle 同一個 join | 兩邊都依 key 做 bucketing 且 bucket 數相容；依引擎而定 |
 | Materialized view | 每次查詢都重算同一個聚合 | refresh 成本與資料新鮮度 |
-| 近似聚合 | 精確 distinct count 的成本 | 答案是近似值（~1–2 %）；不能用在金額 |
+| 近似聚合 | 精確 distinct count 的成本 | 答案是近似值（~1–5 %，由 sketch 的精度決定）；不能用在金額 |
 
 三組常以一句話問答出現的對比：
 

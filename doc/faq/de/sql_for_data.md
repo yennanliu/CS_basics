@@ -280,7 +280,7 @@ WHERE  NOT EXISTS (SELECT 1 FROM employees r WHERE r.manager_id = e.emp_id);  --
 
 | Tool | Does |
 |---|---|
-| `a IS DISTINCT FROM b` | `NULL`-safe `<>`: two `NULL`s are equal, `NULL` vs a value is different (Snowflake / Spark also `<=>` or `EQUAL_NULL`) |
+| `a IS DISTINCT FROM b` | `NULL`-safe `<>`: two `NULL`s are equal, `NULL` vs a value is different. Its negation, the `NULL`-safe `=`, is `IS NOT DISTINCT FROM` — spelled `<=>` in Spark / MySQL and `EQUAL_NULL(a, b)` in Snowflake, so `NOT (a <=> b)` is the `IS DISTINCT FROM` |
 | `COALESCE(a, b, c)` | the first non-`NULL` argument |
 | `NULLIF(a, b)` | `NULL` if `a = b`, else `a` — `x / NULLIF(y, 0)` avoids division by zero |
 

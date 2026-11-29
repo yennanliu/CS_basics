@@ -277,7 +277,7 @@ used for this predicate.**
 | the table is small | a 50-row lookup table | none |
 | stale statistics make the match look large | after a bulk load | `ANALYZE orders;` |
 | a function or arithmetic on the column | `WHERE DATE(order_ts) = …`, `WHERE amount * 2 > …` | rewrite as a range on the bare column, or create an expression index |
-| a type or collation mismatch | comparing a `text` column to a number; `LIKE 'abc%'` under a non-C collation | match the types; use a `text_pattern_ops` index |
+| a type or collation mismatch | an `integer` column against a `numeric` literal (`WHERE id = 5.0` becomes `id::numeric = 5.0`); `LIKE 'abc%'` under a non-C collation | match the types; use a `text_pattern_ops` index |
 | the predicate is not on the composite index's leading column | index `(user_id, order_date)`, filter only on `order_date` | an index that leads with the filtered column |
 | a leading wildcard | `WHERE email LIKE '%@gmail.com'` | a trigram (`pg_trgm`) index |
 
@@ -501,8 +501,9 @@ Raise `work_mem` **per transaction**, not globally. A plain `SET` lasts for the 
 session — on a pooled connection it leaks into whoever borrows that connection next — so use
 `SET LOCAL`, which lasts until the transaction ends (so give the query a transaction of its own),
 or `RESET work_mem` afterwards. And the limit applies to **each** sort and hash
-node in **each** query, and parallel workers each get their own. A query with five hash nodes
-and four workers can use twenty times the setting. And if the real cause is reading a billion
+node in **each** query, and parallel workers each get their own. A query with five sort nodes
+run by four workers plus the leader can use twenty-five times the setting — and a hash node's
+limit is already `work_mem × hash_mem_multiplier`, so five hash nodes double that. And if the real cause is reading a billion
 rows you do not need, more memory just makes the wrong plan finish slightly sooner.
 
 ---

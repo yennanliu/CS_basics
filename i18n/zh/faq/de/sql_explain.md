@@ -207,7 +207,7 @@ transaction 裡再 rollback：
 - Bitmap 若超過 `work_mem` 就會變成 **lossy** —— 只記住整個 page 而不是個別列 —— 這些 page 上的
   每一列都要用 `Recheck Cond` 重新檢查。`ANALYZE` 輸出中的 `Heap Blocks: lossy=…` 表示發生了這件事。
 
-<!-- 47b9fd1093ad -->
+<!-- 206c35c99aed -->
 ### 3-4) 「明明有索引，為什麼還是 Seq Scan？」 ⭐⭐⭐⭐⭐
 
 **要嘛 planner 認為 Seq Scan 比較便宜（常常是對的），要嘛這個條件根本用不了索引。**
@@ -218,7 +218,7 @@ transaction 裡再 rollback：
 | 資料表很小 | 50 列的對照表 | 不用解 |
 | 過舊的統計資訊讓符合列數看起來很大 | 大量匯入之後 | `ANALYZE orders;` |
 | 對欄位套了函式或運算 | `WHERE DATE(order_ts) = …`、`WHERE amount * 2 > …` | 改寫成針對原始欄位的範圍條件，或建立 expression index |
-| 型別或 collation 不符 | `text` 欄位拿去和數字比較；非 C collation 下的 `LIKE 'abc%'` | 讓型別一致；使用 `text_pattern_ops` 索引 |
+| 型別或 collation 不符 | `integer` 欄位對上 `numeric` 常值（`WHERE id = 5.0` 會變成 `id::numeric = 5.0`）；非 C collation 下的 `LIKE 'abc%'` | 讓型別一致；使用 `text_pattern_ops` 索引 |
 | 條件不在複合索引的第一個欄位 | 索引是 `(user_id, order_date)`，只過濾 `order_date` | 建一個以被過濾欄位開頭的索引 |
 | 開頭是萬用字元 | `WHERE email LIKE '%@gmail.com'` | trigram（`pg_trgm`）索引 |
 
@@ -373,7 +373,7 @@ Hash Join 的 build side 也會出現同樣的訊號：
 `Batches: 1` 代表全部放得進記憶體。`Batches` > 1 代表輸入被拆開，部分經過暫存檔。
 這是線索，不是定論 —— 要搭配節點的實際時間以及 `temp read` / `temp written` 的數量一起判斷。
 
-<!-- 8a4d37427df7 -->
+<!-- 4f9ed0ce457e -->
 ### 6-3) 處理 spill
 
 | 解法 | 為什麼有效 |
@@ -388,8 +388,8 @@ Hash Join 的 build side 也會出現同樣的訊號：
 在連線池上，它還會漏給下一個借用那條連線的人 —— 所以要用 `SET LOCAL`（它會持續到 transaction 結束，所以讓查詢自己用一個 transaction），
 或事後 `RESET work_mem`。
 另外，這個上限套用在**每個**查詢的**每個** sort 與 hash
-節點上，而且每個 parallel worker 各有一份。一個有五個 hash 節點、四個 worker 的查詢，
-可能用掉設定值的二十倍。而如果真正的原因是讀了十億列你根本不需要的資料，加記憶體只會讓
+節點上，而且每個 parallel worker 各有一份。一個有五個 sort 節點、由四個 worker 加上 leader 執行的查詢，
+可能用掉設定值的二十五倍——而 hash 節點的上限本來就是 `work_mem × hash_mem_multiplier`，所以五個 hash 節點還要再翻倍。而如果真正的原因是讀了十億列你根本不需要的資料，加記憶體只會讓
 錯誤的計畫稍微快一點跑完。
 
 ---
