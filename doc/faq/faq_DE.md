@@ -3,7 +3,7 @@
 > **See also**: [`faq_DE_interview.md`](./faq_DE_interview.md) — the data engineering interview map: Spark, Kafka, Hadoop, data modeling, SQL, batch and stream pipelines, schema design, SQL vs NoSQL.
 
 #### 0. Data Engineer Interview Questions With Python
-- https://realpython.com/data-engineer-interview-questions-python/?fbclid=IwAR3gV5Ot3LQDu_cx1ROSrxYh7TJY1W7hNkEGlsWcpbEhbvWVv7U2C5BjgO8
+- https://realpython.com/data-engineer-interview-questions-python/
 
 #### 1. Difference between `file format` and `storage system` ? 
 
@@ -20,7 +20,7 @@
 
 - In Hadoop distributed system, Node is a single system which is responsible to store and process data. Whereas Cluster is a collection of multiple nodes which communicates with each other to perform set of operation.
 
-- Multiple nodes are configured to perform a set of operations we call it Cluster. A Hadoop cluster includes a single Master node and multiple Slave nodes. Master node that is Namenode which contains the metadata of the actual data and Slave nodes that is the Datanode which contains actual data.
+- Multiple nodes are configured to perform a set of operations we call it Cluster. An HDFS cluster has one active master, the NameNode, which holds the metadata (since Hadoop 2 a standby NameNode takes over if it fails, so it is no longer a single point of failure), and many worker DataNodes, which hold the actual data blocks.
 
 - In short, a Cluster is a set of Nodes
 

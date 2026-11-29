@@ -500,7 +500,7 @@ Protobuf 以欄位編號識別欄位，所以一個編號就是永遠。**
 `trip_date` 是行程在其城市的**當地**日期，於載入時計算 —— 所以「每城市每天」指的是該城市
 自己的那一天，而不是 UTC 的那一天。要說清楚你選的是哪一個。
 
-<!-- 2207106e7a0c -->
+<!-- 4cf46405d2f5 -->
 ### 9-3) 點擊流事件表（Spark SQL 搭配 Delta Lake）
 
 **需求**：每天數十億筆事件；依日期與依使用者查詢；從 Kafka 重播時不能重複。
@@ -509,6 +509,8 @@ Protobuf 以欄位編號識別欄位，所以一個編號就是永遠。**
 
 把 `event_date` 放進 `MERGE` 的條件，會把比對限制在這批資料涉及的分區，而不是整張表 ——
 前提是重播的事件保留它原本的 `event_time`。
+`MERGE` 只拿這批資料去比對表，所以 `staging_events` 必須先依 `event_id` 去重（`ROW_NUMBER()`
+或 `dropDuplicates`）：同一個事件在同一批裡出現兩份，兩份都比對不到目標表，結果兩份都被插入。
 
 ---
 
@@ -529,7 +531,7 @@ Protobuf 以欄位編號識別欄位，所以一個編號就是永遠。**
 
 ---
 
-<!-- 40493e9f05f1 -->
+<!-- 3a254f72dd84 -->
 ## 11) 快問快答
 
 **問：主鍵用 UUID 還是 auto-increment？**
@@ -552,5 +554,7 @@ URL 裡時，用 UUIDv7 —— 它依時間排序，所以不會像 UUIDv4 那�
 答：在 raw 層放進半結構化欄位；會被過濾、join 或彙總的欄位，到清理層再提升成有型別的欄位。
 
 **問：在 schema 層面，什麼會打壞 Kafka consumer？**
-答：移除它在讀的欄位或改它的型別，或是 producer 註冊了不相容的 schema —— 開在 `BACKWARD`
-或 `FULL` 模式的 Schema Registry 會在註冊時就拒絕它。
+答：移除它在讀的欄位或改它的型別，或是 producer 註冊了不相容的 schema。
+Schema Registry 只有在保護「舊」讀取者的模式下才會在註冊時拒絕它：producer 先部署時要用
+`FORWARD` 或 `FULL`。預設的 `BACKWARD` 只保證已升級的 consumer 讀得了舊資料，所以它會接受
+刪掉一個仍停在舊 schema 的 consumer 還需要的欄位。

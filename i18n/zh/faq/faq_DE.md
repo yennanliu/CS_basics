@@ -3,9 +3,9 @@
 
 > **另見**：[`faq_DE_interview.md`](./faq_DE_interview.md) — 資料工程面試總覽：Spark、Kafka、Hadoop、資料建模、SQL、批次與串流管線、schema 設計、SQL vs NoSQL。
 
-<!-- 5b54ed64e8e0 -->
+<!-- 1b738091d8ac -->
 #### 0. 用 Python 準備資料工程師面試
-- https://realpython.com/data-engineer-interview-questions-python/?fbclid=IwAR3gV5Ot3LQDu_cx1ROSrxYh7TJY1W7hNkEGlsWcpbEhbvWVv7U2C5BjgO8
+- https://realpython.com/data-engineer-interview-questions-python/
 
 <!-- efb12f1f2951 -->
 #### 1. `file format` 和 `storage system` 差在哪？
@@ -19,12 +19,12 @@
 
 - https://www.quora.com/What-is-the-difference-between-a-file-system-and-a-file-format
 
-<!-- 0ea6ca0d6361 -->
+<!-- f1314f0f5760 -->
 #### 2. `Cluster` 和 `Node` 差在哪？
 
 - 在 Hadoop 這類分散式系統裡，Node（節點）是單一台機器，負責存放與處理資料；Cluster（叢集）則是多個節點的集合，節點之間互相通訊，一起完成一組工作。
 
-- 把多個節點配置起來共同完成一組工作，就叫做 Cluster。一個 Hadoop 叢集包含一個 Master 節點與多個 Slave 節點：Master 節點就是 Namenode，存放實際資料的中介資料（metadata）；Slave 節點就是 Datanode，存放實際資料。
+- 把多個節點配置起來共同完成一組工作，就叫做 Cluster。一個 HDFS 叢集有一個運作中的 master，也就是 NameNode，存放中介資料（metadata）（從 Hadoop 2 起，它故障時會由 standby NameNode 接手，所以不再是單點故障），以及許多 worker DataNode，存放實際的資料區塊。
 
 - 簡單說，Cluster 就是一組 Node
 
