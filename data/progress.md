@@ -99,7 +99,7 @@
 	- Doing
 		- 動態規劃（DP）
 			- https://yennj12.js.org/CS_basics/cheatsheets/dp.zh.html
-				- `2. 處理「空」的初始條件`
+				- `模板 3：區間 DP — LC 312`
 
 
 	- Done
