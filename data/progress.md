@@ -99,12 +99,6 @@
 	- Doing
 
 
-		- 回溯（Backtracking）
-			- https://yennj12.js.org/CS_basics/cheatsheets/backtrack.zh.html
-				- `Template 7: Combination Sum — LC 39 / LC 40`
-
-		
-
 		- 背包 DP（0/1、完全背包、Coin Change）
 			- https://yennj12.js.org/CS_basics/cheatsheets/knapsack.zh.html
 
@@ -141,6 +135,7 @@
 		- 掃描線（Line Sweep）演算法
 		- Matrix Data Structure
 		- Python 技巧與慣用寫法
+		- 回溯（Backtracking）
 
 
 
