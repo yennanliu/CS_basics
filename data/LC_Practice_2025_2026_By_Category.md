@@ -1,39 +1,38 @@
 # LeetCode Practice List (2025-2026) - By Category
 
-**Total Unique Problems: 420**
+**Total Unique Problems: 425**
 
 Generated from: `data/progress.md`
-Date: 2026-11-23
+Date: 2026-11-30
 
 ---
 
 ## Table of Contents
 
-- [Array](#array) (42 problems)
-- [Backtracking](#backtracking) (9 problems)
+- [Array](#array) (45 problems)
+- [Backtracking](#backtracking) (11 problems)
 - [Binary Search](#binary-search) (20 problems)
 - [Binary Search Tree](#binary-search-tree) (7 problems)
 - [Bit Manipulation](#bit-manipulation) (3 problems)
 - [Breadth-First-Search](#breadth-first-search) (26 problems)
-- [Depth-First-Search](#depth-first-search) (27 problems)
-- [Design](#design) (9 problems)
+- [Depth-First-Search](#depth-first-search) (28 problems)
+- [Design](#design) (8 problems)
 - [Dynamic Programming](#dynamic-programming) (42 problems)
 - [Graph](#graph) (8 problems)
-- [Greedy](#greedy) (21 problems)
+- [Greedy](#greedy) (24 problems)
 - [Hash Table](#hash-table) (30 problems)
-- [Heap](#heap) (16 problems)
-- [Linked List](#linked-list) (9 problems)
+- [Heap](#heap) (17 problems)
+- [Linked List](#linked-list) (10 problems)
 - [Math](#math) (19 problems)
 - [Queue](#queue) (3 problems)
-- [Recursion](#recursion) (17 problems)
+- [Recursion](#recursion) (16 problems)
 - [Set](#set) (1 problems)
-- [Sliding Window](#sliding-window) (1 problems)
-- [Sort](#sort) (8 problems)
+- [Sort](#sort) (7 problems)
 - [Stack](#stack) (27 problems)
-- [String](#string) (20 problems)
+- [String](#string) (19 problems)
 - [Tree](#tree) (32 problems)
 - [Two Pointers](#two-pointers) (16 problems)
-- [Prefix Sum](#prefix-sum) (3 problems)
+- [Prefix Sum](#prefix-sum) (2 problems)
 - [Slide Window](#slide-window) (1 problems)
 - [Uncategorized](#uncategorized) (3 problems)
 
@@ -41,21 +40,22 @@ Date: 2026-11-23
 
 ## Array
 
-**Count: 42**
+**Count: 45**
 
 4, 16, 26, 31, 41, 54, 57, 59, 80, 121
 209, 215, 238, 251, 308, 334, 370, 442, 498, 644
-661, 670, 713, 729, 731, 732, 769, 849, 918, 921
-947, 1031, 1094, 1109, 1248, 1314, 1567, 2016, 2018, 2256
-2536, 3964
+661, 670, 713, 724, 729, 731, 732, 768, 769, 849
+918, 921, 947, 1031, 1094, 1109, 1248, 1314, 1567, 2012
+2016, 2018, 2256, 2536, 3964
 
 ---
 
 ## Backtracking
 
-**Count: 9**
+**Count: 11**
 
-22, 39, 40, 46, 47, 77, 93, 139, 140
+17, 22, 39, 40, 46, 47, 51, 77, 93, 139
+140
 
 ---
 
@@ -96,19 +96,19 @@ Date: 2026-11-23
 
 ## Depth-First-Search
 
-**Count: 27**
+**Count: 28**
 
-112, 113, 257, 399, 547, 694, 695, 721, 737, 785
-797, 802, 988, 990, 1192, 1202, 1254, 1319, 1466, 1644
-1650, 1676, 2049, 2246, 2316, 2385, 3319
+112, 113, 257, 399, 529, 547, 694, 695, 721, 737
+785, 797, 802, 988, 990, 1192, 1202, 1254, 1319, 1466
+1644, 1650, 1676, 2049, 2246, 2316, 2385, 3319
 
 ---
 
 ## Design
 
-**Count: 9**
+**Count: 8**
 
-146, 355, 380, 460, 1268, 1825, 2034, 2043, 2349
+146, 380, 460, 1268, 1825, 2034, 2043, 2349
 
 ---
 
@@ -134,11 +134,11 @@ Date: 2026-11-23
 
 ## Greedy
 
-**Count: 21**
+**Count: 24**
 
-55, 84, 122, 218, 316, 358, 392, 402, 621, 630
-646, 763, 765, 767, 1024, 1053, 1249, 1673, 1893, 2483
-2772
+45, 55, 84, 122, 134, 218, 316, 358, 392, 402
+621, 630, 646, 763, 765, 767, 978, 1024, 1053, 1249
+1673, 1893, 2483, 2772
 
 ---
 
@@ -154,18 +154,18 @@ Date: 2026-11-23
 
 ## Heap
 
-**Count: 16**
+**Count: 17**
 
 264, 295, 373, 378, 480, 502, 632, 1353, 1405, 1438
-1481, 1647, 1675, 1834, 2406, 3092
+1481, 1647, 1675, 1834, 1851, 2406, 3092
 
 ---
 
 ## Linked List
 
-**Count: 9**
+**Count: 10**
 
-2, 25, 92, 138, 203, 206, 430, 725, 1171
+2, 23, 25, 92, 138, 203, 206, 430, 725, 1171
 
 ---
 
@@ -188,10 +188,10 @@ Date: 2026-11-23
 
 ## Recursion
 
-**Count: 17**
+**Count: 16**
 
-10, 95, 100, 105, 108, 109, 110, 111, 114, 116
-117, 129, 298, 337, 437, 549, 669
+10, 95, 105, 108, 109, 110, 111, 114, 116, 117
+129, 298, 337, 437, 549, 669
 
 ---
 
@@ -203,19 +203,11 @@ Date: 2026-11-23
 
 ---
 
-## Sliding Window
-
-**Count: 1**
-
-768
-
----
-
 ## Sort
 
-**Count: 8**
+**Count: 7**
 
-88, 128, 253, 406, 692, 1329, 2021, 2158
+88, 128, 253, 406, 1329, 2021, 2158
 
 ---
 
@@ -231,10 +223,10 @@ Date: 2026-11-23
 
 ## String
 
-**Count: 20**
+**Count: 19**
 
 5, 8, 14, 161, 524, 556, 647, 678, 680, 734
-809, 816, 939, 942, 953, 1371, 1542, 1554, 1854, 2048
+809, 816, 939, 942, 1371, 1542, 1554, 1854, 2048
 
 ---
 
@@ -242,9 +234,9 @@ Date: 2026-11-23
 
 **Count: 32**
 
-124, 297, 307, 508, 529, 536, 538, 543, 545, 559
-572, 606, 617, 623, 652, 655, 662, 663, 687, 699
-701, 814, 863, 865, 897, 951, 958, 971, 979, 1026
+124, 297, 307, 508, 536, 538, 543, 545, 559, 572
+606, 617, 623, 652, 655, 662, 663, 687, 699, 701
+814, 863, 865, 897, 951, 958, 971, 979, 1026, 1123
 1325, 1740
 
 ---
@@ -260,9 +252,9 @@ Date: 2026-11-23
 
 ## Prefix Sum
 
-**Count: 3**
+**Count: 2**
 
-1124, 2012, 2017
+1124, 2017
 
 ---
 
@@ -280,7 +272,7 @@ Date: 2026-11-23
 
 These problems were not found in the leetcode_python or leetcode_java directory structure.
 
-1123, 1361, 1845
+1361, 1845, 2906
 
 ---
 
@@ -288,30 +280,29 @@ These problems were not found in the leetcode_python or leetcode_java directory 
 
 | Category | Count | Percentage |
 |----------|-------|------------|
-| Array | 42 | 10.0% |
-| Dynamic Programming | 42 | 10.0% |
-| Tree | 32 | 7.6% |
+| Array | 45 | 10.6% |
+| Dynamic Programming | 42 | 9.9% |
+| Tree | 32 | 7.5% |
 | Hash Table | 30 | 7.1% |
+| Depth-First-Search | 28 | 6.6% |
 | Stack | 27 | 6.4% |
-| Depth-First-Search | 27 | 6.4% |
-| Breadth-First-Search | 26 | 6.2% |
-| Greedy | 21 | 5.0% |
-| String | 20 | 4.8% |
-| Binary Search | 20 | 4.8% |
+| Breadth-First-Search | 26 | 6.1% |
+| Greedy | 24 | 5.6% |
+| Binary Search | 20 | 4.7% |
+| String | 19 | 4.5% |
 | Math | 19 | 4.5% |
-| Recursion | 17 | 4.0% |
+| Heap | 17 | 4.0% |
+| Recursion | 16 | 3.8% |
 | Two Pointers | 16 | 3.8% |
-| Heap | 16 | 3.8% |
-| Linked List | 9 | 2.1% |
-| Backtracking | 9 | 2.1% |
-| Design | 9 | 2.1% |
-| Sort | 8 | 1.9% |
+| Backtracking | 11 | 2.6% |
+| Linked List | 10 | 2.4% |
+| Design | 8 | 1.9% |
 | Graph | 8 | 1.9% |
-| Binary Search Tree | 7 | 1.7% |
+| Sort | 7 | 1.6% |
+| Binary Search Tree | 7 | 1.6% |
 | Queue | 3 | 0.7% |
 | Bit Manipulation | 3 | 0.7% |
-| Prefix Sum | 3 | 0.7% |
-| Sliding Window | 1 | 0.2% |
+| Prefix Sum | 2 | 0.5% |
 | Set | 1 | 0.2% |
 | Slide Window | 1 | 0.2% |
 | Uncategorized | 3 | 0.7% |
