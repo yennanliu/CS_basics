@@ -166,9 +166,6 @@
 		- 模板 9：虛擬映射（重新映射)
 			- LC 710 (hard)
 
-		- map 加堆積 —— 
-			- LC 692 (hashmap + PQ)
-
 	- matrix
 		- https://yennj12.js.org/CS_basics/cheatsheets/matrix.zh.html
 			- 主對角線（Primary / Main Diagonal）
