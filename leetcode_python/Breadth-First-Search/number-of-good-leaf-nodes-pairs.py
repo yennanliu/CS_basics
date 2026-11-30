@@ -295,6 +295,109 @@ class Solution(object):
         return res
 
 
+# V0-3
+# IDEA: POST ORDER DFS (gpt)
+class Solution(object):
+    def countPairs(self, root, distance):
+        """
+        :type root: Optional[TreeNode]
+        :type distance: int
+        :rtype: int
+        """
+        if not root:
+            return 0
+
+        self.cnt = 0
+
+        self.helper(root, distance)
+
+        return self.cnt
+
+    def helper(self, root, distance):
+        # Base case: leaf node
+        if not root:
+            return []
+
+        if not root.left and not root.right:
+            return [1]
+
+        # DFS: get all leaf distances from left and right subtree
+        left = self.helper(root.left, distance)
+        right = self.helper(root.right, distance)
+
+        # Check every possible pair
+        for l in left:
+            for r in right:
+                if l + r <= distance:
+                    self.cnt += 1
+
+        # Return leaf distances to parent
+        res = []
+
+        for d in left:
+            if d + 1 < distance:
+                res.append(d + 1)
+
+        for d in right:
+            if d + 1 < distance:
+                res.append(d + 1)
+
+        return res
+
+
+# V0-4
+# IDEA: POST ORDER DFS (gemini)
+# Definition for a binary tree node.
+# class TreeNode(object):
+#     def __init__(self, val=0, left=None, right=None):
+#         self.val = val
+#         self.left = left
+#         self.right = right
+
+
+class Solution(object):
+    def countPairs(self, root, distance):
+        """
+        :type root: Optional[TreeNode]
+        :type distance: int
+        :rtype: int
+        """
+        if not root or distance <= 0:
+            return 0
+
+        self.good_pairs = 0
+        self._dfs(root, distance)
+        return self.good_pairs
+
+    def _dfs(self, node, distance):
+        """
+        回傳從 node 往下走到各葉子節點的距離清單（僅保留距離 <= distance 者）
+        """
+        if not node:
+            return []
+
+        # 葉子節點：到自身的距離為 0
+        if not node.left and not node.right:
+            return [0]
+
+        left_dists = self._dfs(node.left, distance)
+        right_dists = self._dfs(node.right, distance)
+
+        # 以目前 node 為兩片葉子的最低共同祖先，統計合法配對數
+        for d1 in left_dists:
+            for d2 in right_dists:
+                if d1 + d2 + 2 <= distance:
+                    self.good_pairs += 1
+
+        # 往上回傳給父節點時，每條路徑都要多走一步（node -> parent），因此距離 + 1
+        next_dists = []
+        for d in left_dists + right_dists:
+            if d + 1 < distance:
+                next_dists.append(d + 1)
+
+        return next_dists
+
+
 # V1
 # IDEA: BFS (gemini)
 # time = O(n^2)  # n = number of nodes; BFS from each leaf
