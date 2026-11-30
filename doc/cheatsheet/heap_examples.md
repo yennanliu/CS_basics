@@ -9,7 +9,7 @@
 
 ## Overview
 
-[heap.md](./heap.md) holds the eight heap templates; this sheet is the problems. Each section below
+[heap.md](./heap.md) holds the nine heap templates; this sheet is the problems. Each section below
 mirrors one template, in the same order, and each card names the single step the problem adds to
 it. A problem whose solution needs a technique the core templates do not have (lazy deletion,
 regret, a grid of range jumps) is worked in [heap_advanced.md](./heap_advanced.md), and a problem
@@ -41,6 +41,7 @@ another sheet already works is a pointer row here, never a second copy.
 | LC 2406 | Divide Intervals Into Minimum Number of Groups | [scanning_line_examples § LC 2406](./scanning_line_examples.md#2-divide-intervals-into-minimum-number-of-groups--lc-2406--lc-253-restated) | Medium | worked in scanning_line_examples.md |
 | LC 767 | Reorganize String | [heap § Template 7](./heap.md#template-7-greedy-build-with-a-run-length-cap--lc-1405) | Medium | [card](#reorganize-string--lc-767-) |
 | LC 621 | Task Scheduler | [heap § Template 8](./heap.md#template-8-max-heap--cooldown-queue--lc-358) | Medium | [card](#task-scheduler--lc-621-) |
+| LC 1329 | Sort the Matrix Diagonally | [heap § Template 9](./heap.md#template-9-hashmap-of-heaps-one-pq-per-key--lc-1329-) | Medium | worked in heap.md |
 | LC 871 | Minimum Number of Refueling Stops | [heap_advanced § 4](./heap_advanced.md#4-greedy-with-regret--undo-the-worst-past-decision-) | Hard | worked in heap_advanced.md |
 | LC 2617 | Minimum Number of Visited Cells in a Grid | [heap_advanced § 8](./heap_advanced.md#8-grid-shortest-path-with-range-jumps) | Hard | worked in heap_advanced.md |
 | LC 895 | Maximum Frequency Stack | [design_examples § LC 895](./design_examples.md#maximum-frequency-stack--lc-895-) | Hard | worked in design_examples.md — frequency buckets, no heap needed |
@@ -876,3 +877,11 @@ def leastInterval_heap(tasks, n):
 
 **Similar** — LC 358 (the order is asked → Template 8) · LC 767 (gap 2, Template 7) · LC 2365 (Task
 Scheduler II: the order is fixed, a hash map of next-allowed day)
+
+## Keyed Heap Examples
+
+| LC | Problem | Home | Note |
+|---|---|---|---|
+| LC 1329 | Sort the Matrix Diagonally | [heap § Template 9](./heap.md#template-9-hashmap-of-heaps-one-pq-per-key--lc-1329-) | the anchor: key = `r - c`, one min-heap per diagonal |
+| LC 332 | Reconstruct Itinerary | [graph_advanced § Template 2](./graph_advanced.md#template-2-euler-path--circuit-hierholzer--lc-332-) | key = departure airport; a min-heap of destinations (or a reverse-sorted list) feeds Hierholzer the smallest next airport |
+| LC 2349 | Design a Number Container System | [heap_advanced § 1](./heap_advanced.md#1-lazy-deletion--heap--hashmap-of-truth-) | key = number, min-heap of indices; an index can be reassigned, so the top is checked against an `index -> number` map |

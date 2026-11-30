@@ -177,7 +177,7 @@
 - [Java PriorityQueue](https://docs.oracle.com/javase/8/docs/api/java/util/PriorityQueue.html)
 - [Priority Queue Implementation Notes](https://docs.python.org/3/library/heapq.html#priority-queue-implementation-notes)
 
-<!-- 6f7c0ef255bc -->
+<!-- 99dc4753a650 -->
 ## 辨識
 
 限制條件的線索來自 [complexity_cheatsheet.md](./complexity_cheatsheet.md) 裡的尺規。當集合一直在變、而你需要**反覆**取得當前極值時，答案就是堆積；對靜態資料只問一次的題目，通常有更便宜的做法。
@@ -192,13 +192,14 @@
 | 「最少需要幾間會議室／幾組」、「同時重疊的最大區間數」 | n ≤ 10⁴–10⁵ 個區間 | [模板 6](#template-6-min-heap-of-end-times--lc-253-) 結束時間的 min-heap | 每個區間只花掉其範圍中的**一天**（LC 1353）→ 逐日掃描，見模板 6 的變形 |
 | 「不能有三個相同字母連在一起」、「相鄰不可相同」 | 字母表 ≤ 26 | [模板 7](#template-7-greedy-build-with-a-run-length-cap--lc-1405) 貪婪 + 連續長度上限 | 間隔是一般的 k → 模板 8 |
 | 「相同任務／字母至少相隔 k」、「冷卻時間 n」 | 字母表 ≤ 26 | [模板 8](#template-8-max-heap--cooldown-queue--lc-358) 堆積 + 冷卻佇列 | 只問**長度**（LC 621）→ 計數公式，O(n) |
+| 「把每條對角線排序」、「**每種料理**評分最低的食物」、「**從每個機場**出發的最小目的地」 | 組數 ≤ n，每個堆積 ≤ 該組大小 | [模板 9](#template-9-hashmap-of-heaps-one-pq-per-key--lc-1329-) 雜湊表套堆積 | 每組只填一次、之後整組讀完 → 每個桶排序一次，不用堆積 |
 | 加權最短路徑、邊權非負 | V, E ≤ 10⁵ | [Dijkstra.md](./Dijkstra.md) — 優先佇列演算法放在那裡 | 權重皆為 1 → BFS（[bfs.md](./bfs.md)） |
 | push 進去的值之後會變動或過期 | | [heap_advanced.md § 延遲刪除](./heap_advanced.md#1-lazy-deletion--heap--hashmap-of-truth-) | |
 
 <!-- ddc7f484e4af -->
 ## 模板與演算法
 
-<!-- 012d413b193a -->
+<!-- 11a2ef847eb9 -->
 ### 模板對照表
 
 標準模板放在這裡，每一個都是一張**兩種語言都有**的卡片，Python 在前。tier-4 的特化版本被拆到
@@ -214,6 +215,7 @@
 | **結束時間的 min-heap** | 會議室、重疊數 | O(N log N) | [模板 6](#template-6-min-heap-of-end-times--lc-253-) |
 | **貪婪 + 連續長度上限** | 建構不含連續 k 個相同字元的字串 | O(N log Σ) | [模板 7](#template-7-greedy-build-with-a-run-length-cap--lc-1405) |
 | **堆積 + 冷卻佇列** | k 距離／任務排程 | O(N log Σ) | [模板 8](#template-8-max-heap--cooldown-queue--lc-358) |
+| **雜湊表套堆積** | 每個分組 key 各自的最小／最大值 | O(N log G)，G = 最大的組 | [模板 9](#template-9-hashmap-of-heaps-one-pq-per-key--lc-1329-) |
 | **圖的最短路徑** | 用優先佇列的 Dijkstra | O(E log V) | [Dijkstra.md](./Dijkstra.md) |
 | **延遲刪除** | push 進去的值會變動或過期 | 攤還 O(log N) | [heap_advanced.md](./heap_advanced.md#1-lazy-deletion--heap--hashmap-of-truth-) |
 | **掃描 + 存活堆積** | 覆蓋 x 的區間之最大／最小值 | O(N log N) | [heap_advanced.md](./heap_advanced.md#2-sweep-line--max-heap-of-alive-intervals-) |
@@ -533,6 +535,55 @@ CPU：兩種排序）*
 **練習** — LC 358 ·
 LC 1953 *（只問「做不做得到？」）* · LC 767 *（k = 2）* · LC 621 ⭐ *（數閒置格；或用公式）*
 
+<!-- d9aca1078ab6 -->
+### 模板 9：雜湊表套堆積（每個 key 一個 PQ） — LC 1329 ⭐⭐⭐⭐
+
+**辨識** — 輸入可以拆成**彼此獨立的分組**（「每條對角線」、「每種料理」、「每個出發機場」、
+「每個數字的索引」），而在每一組裡，你要一次一個地取出該組的最小（或最大）值。分組的名字可以從
+元素本身算出來 — `r - c`、一個字串、一個 id — 所以它可以當雜湊表的 key。LC 1329 中 m, n ≤ 100；
+一組最多 min(m, n) 個值。
+
+**關鍵** — 每個分組一個堆積，存成雜湊表的 **value**，而 **key** 就是分組的名字。每個元素都 push
+進 `heaps[key(element)]`，每次讀取都從它所問的那個 key 的堆積 pop，所以各組永遠看不到彼此的值。
+在 LC 1329 中 key 是 `r - c`：往右下走一步會讓 `r` 和 `c` 各加 1，所以同一條對角線上每個格子的
+差都相同。第二輪用同樣的 row-major 順序走訪矩陣，它會先碰到每條對角線最左上的格子，而 min-heap
+先交出最小值，所以每條對角線都會由小到大填回去。
+
+<!--CODE-->
+
+<!--CODE-->
+
+<!--CODE-->
+
+**複雜度**
+- **時間 O(m·n·log(min(m, n)))**：第一輪的 `heappush` 與第二輪的 `heappop` 每個格子各跑一次，
+  作用在只裝一條對角線的堆積上 — 最多 min(m, n) 個值。
+- **空間 O(m·n)**：`diagonal_heaps` 存了每個格子的一份複本，分散在 m + n − 1 個 key 裡。
+
+**試跑** — `mat = [[3,3,1,1],[2,2,1,2],[1,1,1,2]]`，key 為 0 的那條對角線：
+
+<!--CODE-->
+
+**陷阱**
+- 用 `r + c` 當 key：那分的是**反**對角線（↙），所以 `[[3,3],[2,1]]` 會把 `(0,1)` 和 `(1,0)`
+  混在一起，回傳錯的矩陣。左上 → 右下是 `r - c`。
+- 寫回的順序跟「每組先碰到最小格位」的順序不同：從最下面一列往上走，會先碰到對角線的右下端，
+  結果寫成遞減。
+- 用一般 `dict` 而不是 `defaultdict(list)`，第一次 push 到新 key 就會 `KeyError`；在 Java 裡，
+  建立堆積的是 `computeIfAbsent` — 直接 `map.get(key).offer(v)` 會在每條對角線的第一個格子丟出
+  `NullPointerException`。
+- 在主對角線上方，`r - c` 是負數。放進雜湊表沒問題；但若把堆積放進陣列，就要把索引平移
+  `cols - 1`。
+
+**不適用時** — 每組只填一次、之後整組讀完：每個桶排序一次，再用索引指標走過去，複雜度相同，
+不用堆積。在 LC 1329 上若多出的 O(m·n) 空間有影響，就從每條對角線的起點一次排一條
+（額外 O(min(m, n))）— 那種走法放在 [matrix.md](./matrix.md) 的 *Diagonal Walk* 一節。
+若 push 進去的值之後會變動或被移除（LC 2349、LC 2353），每個 key 的堆積就需要延遲刪除 —
+[heap_advanced.md § 延遲刪除](./heap_advanced.md#1-lazy-deletion--heap--hashmap-of-truth-)。
+
+**練習** — LC 1329 *（key = `r - c`）* · LC 332 *（key = 機場，目的地的 min-heap）* ·
+LC 2353 *（key = 料理，加上延遲刪除）* · LC 2349 *（key = 數字，索引的堆積，延遲刪除）*
+
 <!-- b046d01541f9 -->
 ## 語言 API
 
@@ -564,17 +615,46 @@ LC 1953 *（只問「做不做得到？」）* · LC 767 *（k = 2）* · LC 621
 
 <!--CODE-->
 
-<!-- ca0675092699 -->
+<!-- 8daaab2c004e -->
 ## 練習路線
 
 | 階段 | 題目（易 → 難） | 增加了什麼 |
 |---|---|---|
 | **核心** ⭐ | LC 215 · LC 347 · LC 253 · LC 621 · LC 23 · LC 295 | 模板 1、2、6、8、3、4，各一次 |
-| **練習** | LC 703 · LC 1046 · LC 973 · LC 692 · LC 767 · LC 1438 · LC 378 | 跨呼叫保留的堆積、模擬、推導出的 key、反向決勝、連續長度上限、依索引過期、把矩陣當 k 個來源 |
+| **練習** | LC 703 · LC 1046 · LC 973 · LC 692 · LC 767 · LC 1438 · LC 378 · LC 1329 | 跨呼叫保留的堆積、模擬、推導出的 key、反向決勝、連續長度上限、依索引過期、把矩陣當 k 個來源、每個分組 key 一個堆積 |
 | **延伸** | LC 1353 · LC 502 · LC 480 · LC 632 · LC 358 | 每個事件一天、兩個池、還會刪除的中位數、k 個頭加上它們的最大值、冷卻佇列 |
 
 <!-- ea4fa3974f42 -->
 ## 總結與快速參考
+
+<!-- f29ae912512e -->
+### 決策表 — 該用哪一種堆積模式？
+
+由上往下讀；第一個吻合的列就是該用的模式。`T1`–`T9` 連到上面的 card；其餘的列導向該列寫明的文件。
+
+| 如果題目說… | 就用 | 堆積的形狀 | 經典 LC |
+|---|---|---|---|
+| 「第 k 大」／「第 k 小」 | [T1](#template-1-size-k-min-heap-for-the-kth-largest--lc-215-) 第 k 個元素 | 第 k 大用大小為 k 的 **min**-heap；第 k 小用大小為 k 的 **max**-heap | 215、703、378、1492、1985、1337 |
+| 「出現最多的前 k 個」／「最近的 k 個」 | [T2](#template-2-count-then-a-size-k-heap-on-the-count--lc-347-) Top K 頻率 | `Counter` → 依計數／距離排序、大小為 k 的堆積 | 347、692、973、658、451、1338、1054 |
+| 「合併 k 個有序…」或一個有序的格子 | [T3](#template-3-k-way-merge--lc-23-) 合併 K 個來源 | 存 `(value, sourceIdx, elemIdx)` 的 min-heap | 23、373、378、632、786、1439 |
+| 串流的「中位數」／「兩半平衡」 | [T4](#template-4-two-heaps-for-a-running-median--lc-295-) 雙堆積系統 | 小的那一半用 max-heap + 大的那一半用 min-heap，兩者大小差不超過 1 | 295、480、1825 |
+| 可變大小視窗且同時需要**最大與最小** | [T5](#template-5-two-heaps-with-index-expiry--lc-1438-) 視窗極值（2 個堆積） | 兩個存 `(value, index)` 的堆積，`index < left` 即為過期 | 1438、1696、1499 |
+| 「最少幾間會議室／幾組」— 數重疊 | [T6](#template-6-min-heap-of-end-times--lc-253-) 區間排程 | 依起點排序，結束時間放 min-heap，堆積大小就是答案 | 253、2406、1094 |
+| 「每單位時間一件事」+ 截止期限 | [T6](#template-6-min-heap-of-end-times--lc-253-) 區間排程（逐日掃描） | 依起點排序，**結束**日放 min-heap，參加最早截止的 | 1353、1834、1705 |
+| 「不能連續 k 個相同」／「相隔 k」 | [T7](#template-7-greedy-build-with-a-run-length-cap--lc-1405) 貪婪 + 限制，或 [T8](#template-8-max-heap--cooldown-queue--lc-358) 優先佇列 + 冷卻佇列 | 依剩餘次數排序的 max-heap（+ 一條 k 格的延遲線） | 1405、767、621、358、1054 |
+| 「每條對角線／每個類別／每個來源」，各組內由小到大 | [T9](#template-9-hashmap-of-heaps-one-pq-per-key--lc-1329-) 雜湊表套堆積 | `key -> min-heap`；push 進 `heaps[key(x)]`，從被問到的那個 key pop | 1329、332、2353、2349 |
+| 圖上的加權最短路徑 | Dijkstra — [Dijkstra.md](./Dijkstra.md) | 存 `(distance, node)` 的 min-heap | 743、787、1514、1631 |
+| push 進去的值後來**變動或過期** | 延遲刪除 — [heap_advanced.md](./heap_advanced.md#1-lazy-deletion--heap--hashmap-of-truth-) | 候選堆積 + 真值雜湊表；在讀取時清理**堆頂** | 3092、2349、2034、480、1825、239 |
+| 「在每個 x，求所有覆蓋 x 的區間之最大值」 | 掃描 + 存活堆積 — [heap_advanced.md](./heap_advanced.md#2-sweep-line--max-heap-of-alive-intervals-) | 存 `(value, end)` 的 max-heap，`end <= x` 就驅逐 | 218、1851 |
+| 「k 把梯子／k 次免費升級」+ 預算 | 有上限的後悔堆積 — [heap_advanced.md](./heap_advanced.md#3-bounded-regret-heap--keep-the-k-best-pay-for-the-rest-) | 上限為 k 的 min-heap；被擠掉的最小者改用預算支付 | 1642、1792 |
+| 你要**到後來**才發現自己拿太多了 | 帶後悔的貪婪 — [heap_advanced.md](./heap_advanced.md#4-greedy-with-regret--undo-the-worst-past-decision-) | 先全拿，再 `poll()` 掉最差的決定 | 871、630、502 |
+| 「編號最小的空椅／伺服器／座位」 | 資源池 — [heap_advanced.md](./heap_advanced.md#5-two-heaps-as-resource-pools-free-pool--busy-pool-) | 依編號的空閒堆積 + 依釋放時間的忙碌堆積 | 1942、1606、1801、2073、2102 |
+| 目標式是 `sum(A) × max/min(B)` | 排序 + 固定大小堆積 — [heap_advanced.md](./heap_advanced.md#6-sort-by-one-criterion--fixed-size-heap-on-the-other) | 依 B 排序，A 用大小為 k 的堆積 | 857、1383 |
+| 格子圖上代價是 minimax 或累積型 | 格子圖最佳優先 — [heap_advanced.md](./heap_advanced.md#7-min-heap-best-first-search-on-a-grid) | 從邊界初始化的 min-heap，每次展開最便宜的 | 407、778、1631、1368、675 |
+| 每個格子跳到一個**範圍**的格子 | 格子圖範圍跳躍 — [heap_advanced.md](./heap_advanced.md#8-grid-shortest-path-with-range-jumps) | 每列一個、每行一個優先佇列，延遲 pop | 2617 |
+| 「讓所有頻率互不相同」 | 頻率唯一化 — [heap_advanced.md](./heap_advanced.md#9-frequency-uniqueness--greedy--heap--hashset) | max-heap 逐次遞減，或用已使用頻率的集合 | 1647、1481 |
+| **固定**大小視窗，而且只要最大值 | *不要用堆積* — [monotonic_queue.md](./monotonic_queue.md) | 單調雙端佇列，攤還 O(1) | 239、1425 |
+| 只問一次第 k 個元素，之後沒有更新 | *不要用堆積* — quickselect，平均 O(N) | — | 215 |
 
 <!-- 7900334ee0be -->
 ### 複雜度速查
@@ -667,32 +747,3 @@ LC 1953 *（只問「做不做得到？」）* · LC 767 *（k = 2）* · LC 621
   或用 `Integer.compare` 建的比較器；`offer`、`poll`、`peek`、`size`。
 - **C++ `priority_queue`** — 預設是 **max**-heap；要 min-heap 請用
   `priority_queue<int, vector<int>, greater<int>>`。
-
-<!-- 1a51b06987b9 -->
-### 決策表 — 該用哪一種堆積模式？
-
-由上往下讀；第一個吻合的列就是該用的模式。`T1`–`T8` 連到上面的 card；其餘的列導向該列寫明的文件。
-
-| 如果題目說… | 就用 | 堆積的形狀 | 經典 LC |
-|---|---|---|---|
-| 「第 k 大」／「第 k 小」 | [T1](#template-1-size-k-min-heap-for-the-kth-largest--lc-215-) 第 k 個元素 | 第 k 大用大小為 k 的 **min**-heap；第 k 小用大小為 k 的 **max**-heap | 215、703、378、1492、1985、1337 |
-| 「出現最多的前 k 個」／「最近的 k 個」 | [T2](#template-2-count-then-a-size-k-heap-on-the-count--lc-347-) Top K 頻率 | `Counter` → 依計數／距離排序、大小為 k 的堆積 | 347、692、973、658、451、1338、1054 |
-| 「合併 k 個有序…」或一個有序的格子 | [T3](#template-3-k-way-merge--lc-23-) 合併 K 個來源 | 存 `(value, sourceIdx, elemIdx)` 的 min-heap | 23、373、378、632、786、1439 |
-| 串流的「中位數」／「兩半平衡」 | [T4](#template-4-two-heaps-for-a-running-median--lc-295-) 雙堆積系統 | 小的那一半用 max-heap + 大的那一半用 min-heap，兩者大小差不超過 1 | 295、480、1825 |
-| 可變大小視窗且同時需要**最大與最小** | [T5](#template-5-two-heaps-with-index-expiry--lc-1438-) 視窗極值（2 個堆積） | 兩個存 `(value, index)` 的堆積，`index < left` 即為過期 | 1438、1696、1499 |
-| 「最少幾間會議室／幾組」— 數重疊 | [T6](#template-6-min-heap-of-end-times--lc-253-) 區間排程 | 依起點排序，結束時間放 min-heap，堆積大小就是答案 | 253、2406、1094 |
-| 「每單位時間一件事」+ 截止期限 | [T6](#template-6-min-heap-of-end-times--lc-253-) 區間排程（逐日掃描） | 依起點排序，**結束**日放 min-heap，參加最早截止的 | 1353、1834、1705 |
-| 「不能連續 k 個相同」／「相隔 k」 | [T7](#template-7-greedy-build-with-a-run-length-cap--lc-1405) 貪婪 + 限制，或 [T8](#template-8-max-heap--cooldown-queue--lc-358) 優先佇列 + 冷卻佇列 | 依剩餘次數排序的 max-heap（+ 一條 k 格的延遲線） | 1405、767、621、358、1054 |
-| 圖上的加權最短路徑 | Dijkstra — [Dijkstra.md](./Dijkstra.md) | 存 `(distance, node)` 的 min-heap | 743、787、1514、1631 |
-| push 進去的值後來**變動或過期** | 延遲刪除 — [heap_advanced.md](./heap_advanced.md#1-lazy-deletion--heap--hashmap-of-truth-) | 候選堆積 + 真值雜湊表；在讀取時清理**堆頂** | 3092、2349、2034、480、1825、239 |
-| 「在每個 x，求所有覆蓋 x 的區間之最大值」 | 掃描 + 存活堆積 — [heap_advanced.md](./heap_advanced.md#2-sweep-line--max-heap-of-alive-intervals-) | 存 `(value, end)` 的 max-heap，`end <= x` 就驅逐 | 218、1851 |
-| 「k 把梯子／k 次免費升級」+ 預算 | 有上限的後悔堆積 — [heap_advanced.md](./heap_advanced.md#3-bounded-regret-heap--keep-the-k-best-pay-for-the-rest-) | 上限為 k 的 min-heap；被擠掉的最小者改用預算支付 | 1642、1792 |
-| 你要**到後來**才發現自己拿太多了 | 帶後悔的貪婪 — [heap_advanced.md](./heap_advanced.md#4-greedy-with-regret--undo-the-worst-past-decision-) | 先全拿，再 `poll()` 掉最差的決定 | 871、630、502 |
-| 「編號最小的空椅／伺服器／座位」 | 資源池 — [heap_advanced.md](./heap_advanced.md#5-two-heaps-as-resource-pools-free-pool--busy-pool-) | 依編號的空閒堆積 + 依釋放時間的忙碌堆積 | 1942、1606、1801、2073、2102 |
-| 目標式是 `sum(A) × max/min(B)` | 排序 + 固定大小堆積 — [heap_advanced.md](./heap_advanced.md#6-sort-by-one-criterion--fixed-size-heap-on-the-other) | 依 B 排序，A 用大小為 k 的堆積 | 857、1383 |
-| 格子圖上代價是 minimax 或累積型 | 格子圖最佳優先 — [heap_advanced.md](./heap_advanced.md#7-min-heap-best-first-search-on-a-grid) | 從邊界初始化的 min-heap，每次展開最便宜的 | 407、778、1631、1368、675 |
-| 每個格子跳到一個**範圍**的格子 | 格子圖範圍跳躍 — [heap_advanced.md](./heap_advanced.md#8-grid-shortest-path-with-range-jumps) | 每列一個、每行一個優先佇列，延遲 pop | 2617 |
-| 「讓所有頻率互不相同」 | 頻率唯一化 — [heap_advanced.md](./heap_advanced.md#9-frequency-uniqueness--greedy--heap--hashset) | max-heap 逐次遞減，或用已使用頻率的集合 | 1647、1481 |
-| **固定**大小視窗，而且只要最大值 | *不要用堆積* — [monotonic_queue.md](./monotonic_queue.md) | 單調雙端佇列，攤還 O(1) | 239、1425 |
-| 只問一次第 k 個元素，之後沒有更新 | *不要用堆積* — quickselect，平均 O(N) | — | 215 |
-
