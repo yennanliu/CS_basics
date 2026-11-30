@@ -33,118 +33,79 @@ Follow-up: Could you solve it in O(n log(k)) time and O(n) extra space?
 
 """
 
-# V0 : TODO : bouble check
-# time = O(n log n)
-# space = O(n)
+# V0
+# IDEA : COUNT + SORT BY (-FREQ, WORD)
+#
+#   Count every word, then sort the distinct words by a two-part key:
+#   higher frequency first (so negate it), and on a tie the smaller word
+#   first (plain string order). The first k words of that order are the answer.
+#
+#   e.g. words = ["i","love","leetcode","i","love","coding"], k = 2
+#        counts = {i:2, love:2, leetcode:1, coding:1}
+#        keys   = (-2,"i") < (-2,"love") < (-1,"coding") < (-1,"leetcode")
+#        -> ["i","love"]
+#
+# time = O(n + m log m), space = O(m)   (n = len(words), m = distinct words)
 from collections import Counter
+import heapq
+import random
+
+
 class Solution(object):
     def topKFrequent(self, words, k):
-        counter = Counter(words)
-        candidates = list(counter.keys())
-        candidates.sort(key=lambda w: (-counter[w], w))
+        """
+        :type words: List[str]
+        :type k: int
+        :rtype: List[str]
+        """
+        counts = Counter(words)
+        candidates = list(counts.keys())
+
+        # NOTE !!! negate the count so high frequency sorts first, while the
+        #          word itself stays ascending for the lexicographic tie-break
+        candidates.sort(key=lambda word: (-counts[word], word))
         return candidates[:k]
 
+
 # V1
-# https://blog.csdn.net/fuxuemingzhu/article/details/79559691
-# import collections
-# class Solution(object):
-#     def topKFrequent(self, words, k):
-#         """
-#         :type words: List[str]
-#         :type k: int
-#         :rtype: List[str]
-#         """
-#         count = collections.Counter(words)
-#         def compare(x, y):
-#             def cmp(x,y):
-#                 if x < y:
-#                     return -1 
-#                 elif x == y:
-#                     return 0 
-#                 elif x > y:
-#                     return 1 
-#             if x[1] == y[1]:
-#                 return cmp(x[0], y[0])
-#             else:
-#                 return -cmp(x[1], y[1])
-#         return [x[0] for x in sorted(count.items(), cmp = compare)[:k]]
+# IDEA : PRIORITY QUEUE (MIN-HEAP OF SIZE K)  -> answers the O(n log k) follow-up
+#
+#   Keep only the k BEST words seen so far in a min-heap whose top is the
+#   WORST of them. Push each word; once the heap holds k + 1, pop the top —
+#   it cannot be in the answer, because k words already beat it.
+#
+#   "Worst" has to be defined on both parts of the order:
+#     - lower frequency is worse;
+#     - on a tie, the lexicographically LARGER word is worse.
+#   A tuple (freq, word) gets the tie backwards (it pops the smaller word),
+#   so each entry is wrapped in WordFreq, whose __lt__ spells the order out.
+#
+#   The heap pops worst -> best, so the k survivors are reversed at the end.
+#
+#   e.g. counts = {the:4, is:3, sunny:2, day:1}, k = 2
+#        push the, is        -> heap [is, the]
+#        push sunny -> pop sunny ; push day -> pop day
+#        pop order: is, the  -> reversed -> ["the","is"]
+#
+# time = O(n + m log k), space = O(m)   (the heap itself holds k + 1)
 
-# V1' 
-# https://blog.csdn.net/fuxuemingzhu/article/details/79559691
-# IDEA : HEAP 
-# TOP K PROBLEMS IN PYTHON -> HEAP 
-# IDEA : heapq data module in python  :  array -> stack 
-# heapq.heapify(heap) : transform array to stack into linear time 
-# heapq.heappop(heap) : perform stack pop operation (pop top element)
-# heappush(heap,5)    : perform stack push operation (add new element at top )
-# time = O(n + k log n)
-# space = O(n)
-import heapq
-class Solution(object):
-    def topKFrequent(self, words, k):
-        """
-        :type words: List[str]
-        :type k: int
-        :rtype: List[str]
-        """
-        count = collections.Counter(words)
-        heap = [(-freq, word) for word, freq in count.items()]
-        heapq.heapify(heap)
-        return [heapq.heappop(heap)[1] for _ in range(k)]
 
-# V2
-# time = O(n + klogk) on average
-# space = O(n)
-import collections
-import heapq
-from random import randint
-class Solution(object):
-    def topKFrequent(self, words, k):
-        """
-        :type words: List[str]
-        :type k: int
-        :rtype: List[str]
-        """
-        counts = collections.Counter(words)
-        p = []
-        for key, val in counts.items():
-            p.append((-val, key))
-        self.kthElement(p, k)
+class WordFreq(object):
+    """Heap entry: a word with its count, ordered so the WORST candidate is smallest."""
 
-        result = []
-        sorted_p = sorted(p[:k])
-        for i in range(k):
-            result.append(sorted_p[i][1])
-        return result
+    def __init__(self, word, freq):
+        self.word = word
+        self.freq = freq
 
-    def kthElement(self, nums, k):  # O(n) on average
-        def PartitionAroundPivot(left, right, pivot_idx, nums):
-            pivot_value = nums[pivot_idx]
-            new_pivot_idx = left
-            nums[pivot_idx], nums[right] = nums[right], nums[pivot_idx]
-            for i in range(left, right):
-                if nums[i] < pivot_value:
-                    nums[i], nums[new_pivot_idx] = nums[new_pivot_idx], nums[i]
-                    new_pivot_idx += 1
+    def __lt__(self, other):
+        # lower frequency = worse = popped first
+        if self.freq != other.freq:
+            return self.freq < other.freq
+        # NOTE !!! same frequency: the lexicographically LARGER word is worse,
+        #          so it must compare as "smaller" and leave the heap first
+        return self.word > other.word
 
-            nums[right], nums[new_pivot_idx] = nums[new_pivot_idx], nums[right]
-            return new_pivot_idx
 
-        left, right = 0, len(nums) - 1
-        while left <= right:
-            pivot_idx = randint(left, right)
-            new_pivot_idx = PartitionAroundPivot(left, right, pivot_idx, nums)
-            if new_pivot_idx == k - 1:
-                return
-            elif new_pivot_idx > k - 1:
-                right = new_pivot_idx - 1
-            else:  # new_pivot_idx < k - 1.
-                left = new_pivot_idx + 1
-
-# V3
-# time = O(nlogk)
-# space = O(n)
-# Heap Solution
 class Solution2(object):
     def topKFrequent(self, words, k):
         """
@@ -152,32 +113,37 @@ class Solution2(object):
         :type k: int
         :rtype: List[str]
         """
-        class MinHeapObj(object):
-            def __init__(self,val):
-                self.val = val
-            def __lt__(self,other):
-                return self.val[1] > other.val[1] if self.val[0] == other.val[0] else \
-                       self.val < other.val
-            def __eq__(self,other):
-                return self.val == other.val
-            def __str__(self):
-                return str(self.val)
+        counts = Counter(words)
 
-        counts = collections.Counter(words)
-        min_heap = []
-        for word, count in counts.items():
-            heapq.heappush(min_heap, MinHeapObj((count, word)))
-            if len(min_heap) == k+1:
-                heapq.heappop(min_heap)
+        # min-heap holding the best k words seen so far; heap[0] is the worst of them
+        heap = []
+        for word, freq in counts.items():
+            heapq.heappush(heap, WordFreq(word, freq))
+            # more than k candidates -> the worst one can never make the top k
+            if len(heap) > k:
+                heapq.heappop(heap)
+
+        # pops come out worst -> best; collect, then reverse to best -> worst
         result = []
-        while min_heap:
-            result.append(heapq.heappop(min_heap).val[1])
-        return result[::-1]
+        while heap:
+            result.append(heapq.heappop(heap).word)
+        result.reverse()
+        return result
 
-# V4
-# time = O(n + klogk) ~ O(n + nlogn)
-# space = O(n)
-# Bucket Sort Solution
+
+# V1-1
+# IDEA : PRIORITY QUEUE (HEAPIFY ALL, POP K)
+#
+#   Put every distinct word in a heap keyed by (-freq, word): the smallest
+#   tuple is the most frequent word, ties broken by the smaller word — exactly
+#   the answer order, so no wrapper class is needed. heapify is O(m), then pop k.
+#
+#   Simpler to write than V1, but the heap holds all m words, so it does not
+#   meet the O(n log k) follow-up; V1 does.
+#
+# time = O(n + m + k log m), space = O(m)
+
+
 class Solution3(object):
     def topKFrequent(self, words, k):
         """
@@ -185,23 +151,31 @@ class Solution3(object):
         :type k: int
         :rtype: List[str]
         """
-        counts = collections.Counter(words)
-        buckets = [[] for _ in range(len(words)+1)]
-        for word, count in counts.items():
-            buckets[count].append(word)
-        pairs = []
-        for i in reversed(range(len(words))):
-            for word in buckets[i]:
-                pairs.append((-i, word))
-            if len(pairs) >= k:
-                break
-        pairs.sort()
-        return [pair[1] for pair in pairs[:k]]
+        counts = Counter(words)
 
-# V5
-# time = O(nlogn)
-# space = O(n)
-from collections import Counter
+        heap = []
+        for word, freq in counts.items():
+            heap.append((-freq, word))
+        heapq.heapify(heap)                 # O(m), cheaper than m pushes
+
+        result = []
+        for _ in range(k):
+            neg_freq, word = heapq.heappop(heap)
+            result.append(word)
+        return result
+
+
+# V2
+# IDEA : BUCKET SORT BY FREQUENCY
+#
+#   A frequency is between 1 and n, so bucket[f] = the words seen exactly f
+#   times. Walk the buckets from n down to 1, sorting each bucket (the
+#   lexicographic tie-break lives inside one bucket), until k words are taken.
+#
+# time = O(n + m log m) worst case (one bucket holding every word),
+#        O(n) when the buckets are small; space = O(n)
+
+
 class Solution4(object):
     def topKFrequent(self, words, k):
         """
@@ -209,7 +183,79 @@ class Solution4(object):
         :type k: int
         :rtype: List[str]
         """
-        counter = Counter(words)
-        candidates = list(counter.keys())
-        candidates.sort(key=lambda w: (-counter[w], w))
-        return candidates[:k]
+        counts = Counter(words)
+
+        # buckets[f] = every word that appears exactly f times
+        buckets = [[] for _ in range(len(words) + 1)]
+        for word, freq in counts.items():
+            buckets[freq].append(word)
+
+        result = []
+        for freq in range(len(words), 0, -1):
+            # same frequency -> lexicographic order decides
+            for word in sorted(buckets[freq]):
+                result.append(word)
+                if len(result) == k:
+                    return result
+        return result
+
+
+# V3
+# IDEA : QUICKSELECT ON (-FREQ, WORD), THEN SORT THE FIRST K
+#
+#   Partition the (-freq, word) pairs so the k smallest (= the k best) sit in
+#   positions 0..k-1, in any order, then sort only those k.
+#
+# NOTE : O(m) on average but easy to get wrong live — learn V0 / V1 first
+#
+# time = O(n + m + k log k) on average, O(m^2) worst case; space = O(m)
+
+
+class Solution5(object):
+    def topKFrequent(self, words, k):
+        """
+        :type words: List[str]
+        :type k: int
+        :rtype: List[str]
+        """
+        counts = Counter(words)
+        pairs = []
+        for word, freq in counts.items():
+            pairs.append((-freq, word))
+
+        self.select_k_smallest(pairs, k)
+
+        best = sorted(pairs[:k])
+        result = []
+        for neg_freq, word in best:
+            result.append(word)
+        return result
+
+    def select_k_smallest(self, items, k):
+        """Rearrange items in place so items[:k] are its k smallest (unordered)."""
+        left, right = 0, len(items) - 1
+        while left <= right:
+            pivot_idx = self.partition(items, left, right, random.randint(left, right))
+            if pivot_idx == k - 1:
+                return
+            if pivot_idx > k - 1:
+                right = pivot_idx - 1       # the k-th smallest is left of the pivot
+            else:
+                left = pivot_idx + 1        # it is right of the pivot
+
+    def partition(self, items, left, right, pivot_idx):
+        """Lomuto partition of items[left..right]; returns the pivot's final index."""
+        pivot = items[pivot_idx]
+        # park the pivot at the end while scanning
+        items[pivot_idx], items[right] = items[right], items[pivot_idx]
+
+        # items[left..store-1] are all < pivot
+        store = left
+        for i in range(left, right):
+            if items[i] < pivot:
+                items[i], items[store] = items[store], items[i]
+                store += 1
+
+        # drop the pivot between the two halves
+        items[right], items[store] = items[store], items[right]
+        return store
