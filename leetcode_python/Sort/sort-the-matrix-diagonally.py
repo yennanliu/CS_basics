@@ -67,6 +67,32 @@ class Solution(object):
         rows = len(mat)
         cols = len(mat[0])
 
+        """
+        NOTE !!!
+
+
+        the structure of `diagonal_heaps`
+
+        -> 
+
+                ```
+                heaps = {
+                    r1 - c1: PQ1,
+                    r2 - c2: PQ2,
+                    r3 - c3: PQ3,
+                    ...
+                }
+                ```
+
+
+        -> so, it's a hashmap
+        
+        -> PQ is the value, and key is formed by `r-c`
+        
+            -> and we update the hashmap[r-c] via heapq.heappush
+
+        """
+
         # step 1: diagonal key (r - c) -> min-heap of every value on it
         #         (each heap holds at most min(m, n) values, hence the log)
         diagonal_heaps = defaultdict(list)
