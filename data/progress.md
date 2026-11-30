@@ -98,10 +98,8 @@
 	
 	- Doing
 
-
-		- 背包 DP（0/1、完全背包、Coin Change）
-			- https://yennj12.js.org/CS_basics/cheatsheets/knapsack.zh.html
-
+		- Stack — 運算式解析
+			- https://yennj12.js.org/CS_basics/cheatsheets/stack_expression_parsing.zh.html
 
 
 
@@ -136,6 +134,7 @@
 		- Matrix Data Structure
 		- Python 技巧與慣用寫法
 		- 回溯（Backtracking）
+		- 背包 DP（0/1、完全背包、Coin Change）
 
 
 
