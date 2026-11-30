@@ -98,20 +98,20 @@
 	
 	- Doing
 
-		- Python 技巧與慣用寫法
-			- https://yennj12.js.org/CS_basics/cheatsheets/python_trick.zh.html
-
 
 		- 回溯（Backtracking）
 			- https://yennj12.js.org/CS_basics/cheatsheets/backtrack.zh.html
+
+		
+
+		- 背包 DP（0/1、完全背包、Coin Change）
+			- https://yennj12.js.org/CS_basics/cheatsheets/knapsack.zh.html
+
 
 
 
 		- Matrix — 實戰題解
 		- 時間與空間複雜度 — 經典 LC 程式碼逐題解析
-		- 背包 DP（0/1、完全背包、Coin Change）
-
-
 
 
 
@@ -139,6 +139,7 @@
 		- 0/1 背包 DP（0/1 Knapsack 中文詳解）
 		- 掃描線（Line Sweep）演算法
 		- Matrix Data Structure
+		- Python 技巧與慣用寫法
 
 
 
