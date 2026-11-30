@@ -34,26 +34,69 @@ n == mat[i].length
 """
 
 # V0
-# IDEA : SORT + HASHMAP, GROUP CELLS BY (r - c)
+# IDEA : HASHMAP OF MIN-HEAPS, ONE HEAP PER DIAGONAL KEY (r - c)
 #
 #   every cell on one top-left -> bottom-right diagonal has the SAME r - c
 #   (moving down-right adds 1 to both r and c, so the difference is fixed).
 #   so r - c is a key that names the diagonal:
 #
-#   1. bucket every value by r - c
-#   2. sort each bucket
-#   3. walk the matrix again in row-major order; inside one diagonal that
-#      visits cells top-left first, so hand out each bucket's values in
-#      ascending order
+#   1. push every value into the min-heap of its key r - c
+#   2. walk the matrix again in the SAME row-major order and pop that key's
+#      heap into each cell
+#
+#   why it is sorted: row-major order reaches a diagonal's cells top-left
+#   first, and a min-heap pops smallest first, so the diagonal fills ascending.
+#
+#   e.g. mat = [[3,3],[2,1]] -> key 0 heap: {3,1}
+#        -> (0,0) pops 1, (1,1) pops 3
+#
+# time = O(m * n * log(min(m, n))), space = O(m * n)
+import heapq
+from collections import defaultdict
+
+
+class Solution(object):
+    def diagonalSort(self, mat):
+        """
+        :type mat: List[List[int]]
+        :rtype: List[List[int]]
+        """
+        if not mat or not mat[0]:
+            return mat
+
+        rows = len(mat)
+        cols = len(mat[0])
+
+        # step 1: diagonal key (r - c) -> min-heap of every value on it
+        #         (each heap holds at most min(m, n) values, hence the log)
+        diagonal_heaps = defaultdict(list)
+        for r in range(rows):
+            for c in range(cols):
+                heapq.heappush(diagonal_heaps[r - c], mat[r][c])
+
+        # step 2: refill in the same row-major order
+        for r in range(rows):
+            for c in range(cols):
+                # NOTE !!! row-major order visits a diagonal top-left first,
+                #          and the min-heap hands back its smallest value first
+                mat[r][c] = heapq.heappop(diagonal_heaps[r - c])
+
+        # LC expects the matrix itself back; it is sorted in place
+        return mat
+
+
+# V0-1
+# IDEA : SAME GROUPING BY (r - c), BUT SORT EACH BUCKET ONCE + AN INDEX POINTER
+#
+#   V0's heap is only used to hand values out smallest first. Sorting each
+#   bucket once and walking it with a per-key pointer does the same job with a
+#   plain list - same bound, no heap.
 #
 #   e.g. mat = [[3,3],[2,1]] -> key 0: [3,1] -> sorted [1,3]
 #        -> (0,0)=1, (1,1)=3
 #
 # time = O(m * n * log(min(m, n))), space = O(m * n)
-from collections import defaultdict
-
-
-class Solution(object):
+class Solution2(object):
     def diagonalSort(self, mat):
         """
         :type mat: List[List[int]]
@@ -101,7 +144,7 @@ class Solution(object):
 #   NOTE : the version to give when the interviewer asks to cut the space
 #
 # time = O(m * n * log(min(m, n))), space = O(min(m, n))
-class Solution2(object):
+class Solution3(object):
     def diagonalSort(self, mat):
         """
         :type mat: List[List[int]]
@@ -157,7 +200,7 @@ class Solution2(object):
 #          first and mention this as the follow-up
 #
 # time = O(m * n + (m + n) * K), space = O(K), K = 100 (value range)
-class Solution3(object):
+class Solution4(object):
     MAX_VALUE = 100
 
     def diagonalSort(self, mat):
