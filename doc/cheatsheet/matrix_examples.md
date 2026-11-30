@@ -177,7 +177,7 @@ public int[] findDiagonalOrder(int[][] mat) {
 
 > **Key point** — any two cells `(i1,j1)` and `(i2,j2)` are on the same top-left→bottom-right diagonal iff `i1 - j1 == i2 - j2`, so `i - j` is a hashmap key that names the diagonal: collect each diagonal under its key, sort it, then refill the matrix in row-major order, which reaches every diagonal's cells top-left first.
 
-**Reduces to**: [heap § Template 9 — Hashmap of Heaps](./heap.md#template-9-hashmap-of-heaps-one-pq-per-key--lc-1329-), with `key = i - j`. The worked solution (Python and Java, a min-heap per diagonal), its dry run and its traps live there. The O(min(m, n))-space version, which sorts one diagonal at a time from its start cell, is the *Diagonal Walk* section of [matrix.md](./matrix.md).
+**Reduces to**: [heap § Template 9 — Hashmap of Heaps](./heap.md#template-9-hashmap-of-heaps-one-pq-per-key--lc-1329-), with `key = i - j`. The worked solution (Python and Java, a min-heap per diagonal), its dry run and its traps live there. For the O(min(m, n))-space version, walk each diagonal from its start cell (the start cells and the walk are in the *Diagonal Walk* section of [matrix.md](./matrix.md)), collect its values, sort them, and write them back along the same walk.
 
 **Similar Problems using diagonal grouping key:**
 | Problem | Key | Condition |

@@ -1024,8 +1024,10 @@ an element — `r - c`, a string, an id — so it can be a hashmap key. m, n ≤
 group is at most min(m, n) long.
 
 **Key point** — one heap per group, stored as the **value** of a hashmap whose **key** names the
-group. Every element is pushed into `heaps[key(element)]`, and every read pops from the heap of
-the key it is asking about, so the groups never see each other's values. On LC 1329 the key is
+group. Every element is pushed into `heaps[key(element)]`, and every read goes to the heap of
+the key it is asking about, so the groups never see each other's values. A read that **consumes**
+the value pops it (LC 1329 writes each value back exactly once); a read that only **asks** peeks
+at `heaps[key][0]` and leaves it there (LC 2349's `find` can be called twice for the same number). On LC 1329 the key is
 `r - c`: moving down-right adds 1 to both `r` and `c`, so the difference is the same on every cell
 of one diagonal. The second pass walks the matrix in the same row-major order, which reaches each
 diagonal's cells top-left first, and the min-heap hands back its smallest first, so each diagonal
@@ -1119,8 +1121,10 @@ result   [[1,1,1,1],[1,2,2,2],[1,2,3,3]]
 
 **Not this if** — every group is filled once and then read in full: sort each bucket once and walk
 it with an index pointer, same bound, no heap. When the extra O(m·n) space matters on LC 1329,
-sort one diagonal at a time from its start cell (O(min(m, n)) extra) — the *Diagonal Walk* section of [matrix.md](./matrix.md)
-owns that walk. When a pushed value can later change or be removed (LC 2349, LC 2353), the heap
+take one diagonal at a time from its start cell, collect its values, sort them, and write them
+back along the same walk (O(min(m, n)) extra). The start cells and the walk are in the
+*Diagonal Walk* section of [matrix.md](./matrix.md); the collect-sort-write-back step is the only
+part that section does not show. When a pushed value can later change or be removed (LC 2349, LC 2353), the heap
 per key needs lazy deletion — [heap_advanced.md § Lazy Deletion](./heap_advanced.md#1-lazy-deletion--heap--hashmap-of-truth-).
 
 **Drill** — LC 1329 *(key = `r - c`)* · LC 332 *(key = airport, min-heap of destinations)* ·
