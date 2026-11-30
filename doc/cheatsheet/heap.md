@@ -173,6 +173,7 @@ Constraint cues come from the ruler in [complexity_cheatsheet.md](./complexity_c
 | "minimum number of meeting rooms / groups", "max overlapping intervals" | n ≤ 10⁴–10⁵ intervals | [Template 6](#template-6-min-heap-of-end-times--lc-253-) min-heap of end times | each interval costs **one day** of its span (LC 1353) → day sweep, see Template 6's variation |
 | "no three identical letters in a row", "no two adjacent equal" | alphabet ≤ 26 | [Template 7](#template-7-greedy-build-with-a-run-length-cap--lc-1405) greedy + run-length cap | the gap is a general k → Template 8 |
 | "same task / letter at least k apart", "cooldown n" | alphabet ≤ 26 | [Template 8](#template-8-max-heap--cooldown-queue--lc-358) heap + cooldown queue | only the **length** is asked (LC 621) → the counting formula is O(n) |
+| "sort each diagonal", "lowest-rated food **per cuisine**", "smallest destination **from each airport**" | groups ≤ n, each heap ≤ its group size | [Template 9](#template-9-hashmap-of-heaps-one-pq-per-key--lc-1329-) hashmap of heaps | each group is filled once, then read whole → sort each bucket, no heap |
 | weighted shortest path, non-negative edges | V, E ≤ 10⁵ | [Dijkstra.md](./Dijkstra.md) — the PQ algorithm lives there | unit weights → BFS ([bfs.md](./bfs.md)) |
 | a pushed value later changes or expires | | [heap_advanced.md § Lazy Deletion](./heap_advanced.md#1-lazy-deletion--heap--hashmap-of-truth-) | |
 
@@ -194,6 +195,7 @@ says where each one went.
 | **Min-heap of end times** | meeting rooms, overlap count | O(N log N) | [Template 6](#template-6-min-heap-of-end-times--lc-253-) |
 | **Greedy + run-length cap** | build a string with no k-in-a-row | O(N log Σ) | [Template 7](#template-7-greedy-build-with-a-run-length-cap--lc-1405) |
 | **Heap + cooldown queue** | k-distance / task scheduling | O(N log Σ) | [Template 8](#template-8-max-heap--cooldown-queue--lc-358) |
+| **Hashmap of heaps** | a separate min / max per group key | O(N log G), G = largest group | [Template 9](#template-9-hashmap-of-heaps-one-pq-per-key--lc-1329-) |
 | **Graph shortest path** | Dijkstra with a PQ | O(E log V) | [Dijkstra.md](./Dijkstra.md) |
 | **Lazy Deletion** | pushed values change or expire | O(log N) amortised | [heap_advanced.md](./heap_advanced.md#1-lazy-deletion--heap--hashmap-of-truth-) |
 | **Sweep + Alive Heap** | max/min over intervals covering x | O(N log N) | [heap_advanced.md](./heap_advanced.md#2-sweep-line--max-heap-of-alive-intervals-) |
@@ -1013,6 +1015,121 @@ heap ([heap_examples.md § LC 621](./heap_examples.md#task-scheduler--lc-621-)).
 **Drill** — LC 358 ·
 LC 1953 *(only "can it be done?")* · LC 767 *(k = 2)* · LC 621 ⭐ *(count idle slots; or the formula)*
 
+### Template 9: Hashmap of Heaps (one PQ per key) — LC 1329 ⭐⭐⭐⭐
+
+**Recognise** — the input splits into **independent groups** ("each diagonal", "each cuisine",
+"each departure airport", "each number's indices"), and inside every group you need that group's
+smallest (or largest) value, one at a time. The group is named by something you can compute from
+an element — `r - c`, a string, an id — so it can be a hashmap key. m, n ≤ 100 on LC 1329; a
+group is at most min(m, n) long.
+
+**Key point** — one heap per group, stored as the **value** of a hashmap whose **key** names the
+group. Every element is pushed into `heaps[key(element)]`, and every read goes to the heap of
+the key it is asking about, so the groups never see each other's values. A read that **consumes**
+the value pops it (LC 1329 writes each value back exactly once); a read that only **asks** peeks
+at `heaps[key][0]` and leaves it there (LC 2349's `find` can be called twice for the same number). On LC 1329 the key is
+`r - c`: moving down-right adds 1 to both `r` and `c`, so the difference is the same on every cell
+of one diagonal. The second pass walks the matrix in the same row-major order, which reaches each
+diagonal's cells top-left first, and the min-heap hands back its smallest first, so each diagonal
+fills ascending.
+
+```text
+heaps = {                          LC 1329: key = r - c, one min-heap per diagonal
+    r1 - c1: PQ1,
+    r2 - c2: PQ2,                  push:  heapq.heappush(heaps[r - c], mat[r][c])
+    r3 - c3: PQ3,                  read:  mat[r][c] = heapq.heappop(heaps[r - c])
+    ...
+}
+```
+
+```python
+# python
+# LC 1329 - Sort the Matrix Diagonally
+# IDEA: hashmap of min-heaps keyed by r - c; push every cell, then pop back in row-major order
+# time = O(m * n * log(min(m, n))), space = O(m * n)
+import heapq
+from collections import defaultdict
+
+def diagonalSort(mat):
+    if not mat or not mat[0]:
+        return mat
+    rows, cols = len(mat), len(mat[0])
+
+    # pass 1: diagonal key (r - c) -> min-heap of every value on that diagonal
+    diagonal_heaps = defaultdict(list)          # a missing key starts as an empty heap
+    for r in range(rows):
+        for c in range(cols):
+            heapq.heappush(diagonal_heaps[r - c], mat[r][c])
+
+    # pass 2: same row-major order -> each diagonal is met top-left first,
+    # and its min-heap gives the smallest value first
+    for r in range(rows):
+        for c in range(cols):
+            mat[r][c] = heapq.heappop(diagonal_heaps[r - c])
+    return mat
+```
+
+```java
+// java
+// LC 1329 - Sort the Matrix Diagonally
+// IDEA: hashmap of min-heaps keyed by r - c; push every cell, then poll back in row-major order
+// time = O(m * n * log(min(m, n))), space = O(m * n)
+public int[][] diagonalSort(int[][] mat) {
+    int rows = mat.length, cols = mat[0].length;
+
+    // pass 1: diagonal key (r - c) -> min-heap of every value on that diagonal
+    Map<Integer, PriorityQueue<Integer>> diagonalHeaps = new HashMap<>();
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < cols; c++) {
+            diagonalHeaps.computeIfAbsent(r - c, key -> new PriorityQueue<>()).offer(mat[r][c]);
+        }
+    }
+
+    // pass 2: same row-major order -> each diagonal is met top-left first
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < cols; c++) {
+            mat[r][c] = diagonalHeaps.get(r - c).poll();
+        }
+    }
+    return mat;
+}
+```
+
+**Complexity**
+- **Time O(m·n·log(min(m, n)))**: the `heappush` in pass 1 and the `heappop` in pass 2 each run
+  once per cell, on a heap that holds one diagonal — at most min(m, n) values.
+- **Space O(m·n)**: `diagonal_heaps` holds a copy of every cell, spread over m + n − 1 keys.
+
+**Dry run** — `mat = [[3,3,1,1],[2,2,1,2],[1,1,1,2]]`, the key-0 diagonal:
+
+```text
+pass 1   (0,0)=3 (1,1)=2 (2,2)=1   -> heaps[0] = {1, 2, 3}
+pass 2   (0,0) pops 1, (1,1) pops 2, (2,2) pops 3   -> diagonal reads 1, 2, 3
+result   [[1,1,1,1],[1,2,2,2],[1,2,3,3]]
+```
+
+**Traps**
+- Keying by `r + c`: that groups the **anti**-diagonals (↙), so `[[3,3],[2,1]]` mixes `(0,1)` and
+  `(1,0)` and returns the wrong matrix. Top-left → bottom-right is `r - c`.
+- Refilling in a different order than the one that reaches each group smallest-slot-first:
+  walking the rows bottom to top meets a diagonal bottom-right first and writes it descending.
+- A plain `dict` instead of `defaultdict(list)` raises `KeyError` on the first push to a new key;
+  in Java, `computeIfAbsent` is what creates the heap — `map.get(key).offer(v)` throws a
+  `NullPointerException` on the first cell of every diagonal.
+- `r - c` is negative above the main diagonal. That is fine for a hashmap; it is not fine if the
+  heaps are put in an array — offset the index by `cols - 1`.
+
+**Not this if** — every group is filled once and then read in full: sort each bucket once and walk
+it with an index pointer, same bound, no heap. When the extra O(m·n) space matters on LC 1329,
+take one diagonal at a time from its start cell, collect its values, sort them, and write them
+back along the same walk (O(min(m, n)) extra). The start cells and the walk are in the
+*Diagonal Walk* section of [matrix.md](./matrix.md); the collect-sort-write-back step is the only
+part that section does not show. When a pushed value can later change or be removed (LC 2349, LC 2353), the heap
+per key needs lazy deletion — [heap_advanced.md § Lazy Deletion](./heap_advanced.md#1-lazy-deletion--heap--hashmap-of-truth-).
+
+**Drill** — LC 1329 *(key = `r - c`)* · LC 332 *(key = airport, min-heap of destinations)* ·
+LC 2353 *(key = cuisine, plus lazy deletion)* · LC 2349 *(key = number, heap of indices, lazy)*
+
 ## Language APIs
 
 Full reference — every `heapq` call with its output, the peek rules, the partial-order traps:
@@ -1069,14 +1186,14 @@ def k_smallest(nums, k):                # max-heap = negate on the way in and ou
 | Stage | Problems (easy → hard) | What it adds |
 |---|---|---|
 | **Core** ⭐ | LC 215 · LC 347 · LC 253 · LC 621 · LC 23 · LC 295 | Templates 1, 2, 6, 8, 3 and 4, once each |
-| **Practice** | LC 703 · LC 1046 · LC 973 · LC 692 · LC 767 · LC 1438 · LC 378 | a heap kept across calls, simulation, a derived key, a reverse tie-break, the run-length cap, index expiry, a matrix as k sources |
+| **Practice** | LC 703 · LC 1046 · LC 973 · LC 692 · LC 767 · LC 1438 · LC 378 · LC 1329 | a heap kept across calls, simulation, a derived key, a reverse tie-break, the run-length cap, index expiry, a matrix as k sources, one heap per group key |
 | **Stretch** | LC 1353 · LC 502 · LC 480 · LC 632 · LC 358 | one day per event, two pools, a median that also deletes, k heads plus their max, the cooldown queue |
 
 ## Summary & Quick Reference
 
 ### Decision Table — Which Heap Pattern?
 
-Read top to bottom; the first row that matches is the pattern. `T1`–`T8` link to the cards above; the rest route out to the sheet named in the row.
+Read top to bottom; the first row that matches is the pattern. `T1`–`T9` link to the cards above; the rest route out to the sheet named in the row.
 
 | If the problem says… | Reach for | Heap shape | Classic LC |
 |---|---|---|---|
@@ -1088,6 +1205,7 @@ Read top to bottom; the first row that matches is the pattern. `T1`–`T8` link 
 | "minimum rooms / groups" — count overlaps | [T6](#template-6-min-heap-of-end-times--lc-253-) Interval Scheduling | sort by start, min-heap of end times, heap size = answer | 253, 2406, 1094 |
 | "one item per unit of time" + a deadline | [T6](#template-6-min-heap-of-end-times--lc-253-) Interval Scheduling (day sweep) | sort by start, min-heap of **end** days, attend the earliest deadline | 1353, 1834, 1705 |
 | "no k identical in a row" / "k apart" | [T7](#template-7-greedy-build-with-a-run-length-cap--lc-1405) Greedy + Constraint, or [T8](#template-8-max-heap--cooldown-queue--lc-358) PQ + Cooldown Queue | max-heap on remaining count (+ a k-slot delay line) | 1405, 767, 621, 358, 1054 |
+| "per diagonal / per category / per source", smallest first within each | [T9](#template-9-hashmap-of-heaps-one-pq-per-key--lc-1329-) Hashmap of Heaps | `key -> min-heap`; push into `heaps[key(x)]`, pop from the key asked about | 1329, 332, 2353, 2349 |
 | weighted shortest path on a graph | Dijkstra — [Dijkstra.md](./Dijkstra.md) | min-heap of `(distance, node)` | 743, 787, 1514, 1631 |
 | a pushed value later **changes or expires** | Lazy Deletion — [heap_advanced.md](./heap_advanced.md#1-lazy-deletion--heap--hashmap-of-truth-) | heap of candidates + hashmap of truth; clean the **top** at read time | 3092, 2349, 2034, 480, 1825, 239 |
 | "at every x, the max over all intervals covering x" | Sweep + Alive Heap — [heap_advanced.md](./heap_advanced.md#2-sweep-line--max-heap-of-alive-intervals-) | max-heap of `(value, end)`, evict when `end <= x` | 218, 1851 |

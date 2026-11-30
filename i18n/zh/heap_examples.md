@@ -9,15 +9,15 @@
 
 - [Heap (Priority Queue)](https://leetcode.com/problem-list/heap-priority-queue/)
 
-<!-- 3c35043be697 -->
+<!-- 2e925c339cd0 -->
 ## 總覽
 
-[heap.md](./heap.md) 放的是八個堆積模板；這份文件放的是題目。下面每一節對應一個模板，順序相同，
+[heap.md](./heap.md) 放的是九個堆積模板；這份文件放的是題目。下面每一節對應一個模板，順序相同，
 每張卡片點出這題在模板之上多出的那一步。解法需要核心模板沒有的技巧（延遲刪除、反悔、
 範圍跳躍的格子）的題目，詳解放在 [heap_advanced.md](./heap_advanced.md)；別份文件已經解過的題目，
 這裡只留一列指標，絕不再寫第二份。
 
-<!-- 4f7c43f22480 -->
+<!-- 78be3d7dd46a -->
 ## 索引
 
 | LC | 題目 | 化約到 | 難度 | 位置 |
@@ -44,6 +44,7 @@
 | LC 2406 | Divide Intervals Into Minimum Number of Groups | [scanning_line_examples § LC 2406](./scanning_line_examples.md#2-divide-intervals-into-minimum-number-of-groups--lc-2406--lc-253-restated) | 中等 | 詳解在 scanning_line_examples.md |
 | LC 767 | Reorganize String | [heap § 模板 7](./heap.md#template-7-greedy-build-with-a-run-length-cap--lc-1405) | 中等 | [卡片](#reorganize-string--lc-767-) |
 | LC 621 | Task Scheduler | [heap § 模板 8](./heap.md#template-8-max-heap--cooldown-queue--lc-358) | 中等 | [卡片](#task-scheduler--lc-621-) |
+| LC 1329 | Sort the Matrix Diagonally | [heap § 模板 9](./heap.md#template-9-hashmap-of-heaps-one-pq-per-key--lc-1329-) | 中等 | 詳解在 heap.md |
 | LC 871 | Minimum Number of Refueling Stops | [heap_advanced § 4](./heap_advanced.md#4-greedy-with-regret--undo-the-worst-past-decision-) | 困難 | 詳解在 heap_advanced.md |
 | LC 2617 | Minimum Number of Visited Cells in a Grid | [heap_advanced § 8](./heap_advanced.md#8-grid-shortest-path-with-range-jumps) | 困難 | 詳解在 heap_advanced.md |
 | LC 895 | Maximum Frequency Stack | [design_examples § LC 895](./design_examples.md#maximum-frequency-stack--lc-895-) | 困難 | 詳解在 design_examples.md — 頻率分桶，不需要堆積 |
@@ -355,3 +356,12 @@
 
 **類似** — LC 358（要問順序 → 模板 8） · LC 767（間隔 2，模板 7） · LC 2365（Task
 Scheduler II：順序固定，用雜湊表記錄下一個允許的日子）
+
+<!-- ea6e62913116 -->
+## 鍵值堆積範例
+
+| LC | 題目 | 所在位置 | 備註 |
+|---|---|---|---|
+| LC 1329 | Sort the Matrix Diagonally | [heap § 模板 9](./heap.md#template-9-hashmap-of-heaps-one-pq-per-key--lc-1329-) | 錨點題：key = `r - c`，每條對角線一個 min-heap |
+| LC 332 | Reconstruct Itinerary | [graph_advanced § 模板 2](./graph_advanced.md#template-2-euler-path--circuit-hierholzer--lc-332-) | key = 出發機場；目的地的 min-heap（或反向排序的串列）讓 Hierholzer 每次拿到最小的下一個機場 |
+| LC 2349 | Design a Number Container System | [heap_advanced § 1](./heap_advanced.md#1-lazy-deletion--heap--hashmap-of-truth-) | key = 數字，索引的 min-heap；一個索引可能被重新指派，所以堆頂要跟 `index -> number` 對照表核對 |

@@ -43,7 +43,7 @@ half-translated document renders with English gaps rather than failing.
   is what makes a problem findable on LeetCode itself.
 
 
-## Status — 4660 / 4660 sections (100%)
+## Status — 4662 / 4662 sections (100%)
 
 | Cheatsheet | Sections | 繁體中文 |
 |---|---:|:---:|
@@ -110,9 +110,9 @@ half-translated document renders with English gaps rather than failing.
 | [hash_map](./cheatsheet/hash_map.md) | 37 | [✅](../i18n/zh/hash_map.md) |
 | [hash_map_examples](./cheatsheet/hash_map_examples.md) | 24 | [✅](../i18n/zh/hash_map_examples.md) |
 | [hashing](./cheatsheet/hashing.md) | 47 | [✅](../i18n/zh/hashing.md) |
-| [heap](./cheatsheet/heap.md) | 47 | [✅](../i18n/zh/heap.md) |
+| [heap](./cheatsheet/heap.md) | 48 | [✅](../i18n/zh/heap.md) |
 | [heap_advanced](./cheatsheet/heap_advanced.md) | 29 | [✅](../i18n/zh/heap_advanced.md) |
-| [heap_examples](./cheatsheet/heap_examples.md) | 24 | [✅](../i18n/zh/heap_examples.md) |
+| [heap_examples](./cheatsheet/heap_examples.md) | 25 | [✅](../i18n/zh/heap_examples.md) |
 | [heap_language_apis](./cheatsheet/heap_language_apis.md) | 20 | [✅](../i18n/zh/heap_language_apis.md) |
 | [intervals](./cheatsheet/intervals.md) | 70 | [✅](../i18n/zh/intervals.md) |
 | [iterator](./cheatsheet/iterator.md) | 14 | [✅](../i18n/zh/iterator.md) |
