@@ -34,6 +34,30 @@ Submissions
 
 """
 
+"""
+NOTE !!!
+
+this LC requires all elements in substring has SAME value.
+e.g.
+
+
+    ```
+    必須是 000...0111...1
+    或
+    111...1000...0
+
+    ```
+
+so, we CAN NOT use the same idea as `LC 560 — Subarray Sum Equals K`
+for this LC.
+
+
+-> what we need is the  `：Group Consecutive Characters`
+
+
+
+"""
+
 
 # V0
 # IDEA :  Group By Character + continous sub-string (gpt)
