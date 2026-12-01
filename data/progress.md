@@ -99,18 +99,16 @@
 	- Doing
 
 
-		- 拓撲排序 - 完整指南
-			- https://yennj12.js.org/CS_basics/cheatsheets/topology_sorting.zh.html
-
-
+		- 單調堆疊資料結構
+			- https://yennj12.js.org/CS_basics/cheatsheets/monotonic_stack.zh.html
 			
+
 		- 複雜度速查表 — 經典演算法與資料結構
 		- Matrix — 實戰題解
 		- 時間與空間複雜度 — 經典 LC 程式碼逐題解析
 
 
 		- Queue 佇列
-		- 單調堆疊資料結構
 		- 樹的序列化與字串編解碼
 		- 字典樹（Trie）
 		- 樹的模式模板 — 索引與走訪變形
@@ -152,6 +150,7 @@
 		- LeetCode 模式指南
 		- Dijkstra’s Algorithm
 		- Union Find（併查集）
+		- 拓撲排序 - 完整指南
 
 
 
