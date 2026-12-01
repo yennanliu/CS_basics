@@ -2,8 +2,10 @@ package LeetCodeJava.Stack;
 
 // https://leetcode.com/problems/132-pattern/description/
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.List;
 import java.util.Stack;
 
@@ -37,16 +39,55 @@ import java.util.Stack;
  * Constraints:
  *
  * n == nums.length
- * 1 <= n <= 2 * 105
- * -109 <= nums[i] <= 109
+ * 1 <= n <= 2 * 10^5
+ * -10^9 <= nums[i] <= 10^9
  *
  */
 public class L132Pattern {
 
     // V0
-//    public boolean find132pattern(int[] nums) {
-//
-//    }
+    // IDEA: MONOTONIC STACK, SCAN RIGHT -> LEFT
+    //   roles: nums[i] = "1", nums[j] = "3", nums[k] = "2", i < j < k, "1" < "2" < "3".
+    //   The stack holds "3" candidates (decreasing). When the current value is bigger
+    //   than the top, each popped value sits to its right and is smaller -> a valid "2"
+    //   under the current "3"; keep the largest in twoValue. Any later (further left)
+    //   value below twoValue is the "1".
+    //   (brute force over every i < j < k is O(N^3) -> TLE at n = 2 * 10^5)
+    /**
+     * time = O(N)
+     * space = O(N)
+     */
+    public boolean find132pattern(int[] nums) {
+        // a pattern needs three numbers
+        if (nums == null || nums.length < 3) {
+            return false;
+        }
+
+        // best "2" found so far: some bigger "3" sits to its left.
+        // long, so the sentinel is below every int value, Integer.MIN_VALUE included
+        long twoValue = Long.MIN_VALUE;
+        // candidates for "3", decreasing from bottom to top
+        Deque<Integer> stack = new ArrayDeque<>();
+
+        for (int i = nums.length - 1; i >= 0; i--) {
+            int current = nums[i];
+
+            // current is smaller than a valid "2" -> it is the "1"
+            if (current < twoValue) {
+                return true;
+            }
+
+            // everything smaller than current, to its right, can be a "2" under
+            // current as the "3"; pops come out increasing, so the last is the largest
+            while (!stack.isEmpty() && stack.peek() < current) {
+                twoValue = stack.pop();
+            }
+
+            stack.push(current);
+        }
+
+        return false;
+    }
 
     // V0-1
     // IDEA: Monotonic STACK (gpt)
