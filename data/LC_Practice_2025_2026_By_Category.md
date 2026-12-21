@@ -3,7 +3,7 @@
 **Total Unique Problems: 425**
 
 Generated from: `data/progress.md`
-Date: 2026-12-14
+Date: 2026-12-21
 
 ---
 
@@ -14,8 +14,8 @@ Date: 2026-12-14
 - [Binary Search](#binary-search) (20 problems)
 - [Binary Search Tree](#binary-search-tree) (7 problems)
 - [Bit Manipulation](#bit-manipulation) (3 problems)
-- [Breadth-First-Search](#breadth-first-search) (26 problems)
-- [Depth-First-Search](#depth-first-search) (27 problems)
+- [Breadth-First-Search](#breadth-first-search) (27 problems)
+- [Depth-First-Search](#depth-first-search) (28 problems)
 - [Design](#design) (8 problems)
 - [Dynamic Programming](#dynamic-programming) (42 problems)
 - [Graph](#graph) (8 problems)
@@ -25,12 +25,12 @@ Date: 2026-12-14
 - [Linked List](#linked-list) (10 problems)
 - [Math](#math) (19 problems)
 - [Queue](#queue) (3 problems)
-- [Recursion](#recursion) (16 problems)
+- [Recursion](#recursion) (15 problems)
 - [Set](#set) (1 problems)
 - [Sort](#sort) (7 problems)
 - [Stack](#stack) (27 problems)
 - [String](#string) (19 problems)
-- [Tree](#tree) (34 problems)
+- [Tree](#tree) (33 problems)
 - [Two Pointers](#two-pointers) (16 problems)
 - [Prefix Sum](#prefix-sum) (3 problems)
 - [Slide Window](#slide-window) (1 problems)
@@ -86,21 +86,21 @@ Date: 2026-12-14
 
 ## Breadth-First-Search
 
-**Count: 26**
+**Count: 27**
 
-102, 126, 127, 130, 133, 207, 210, 261, 286, 310
-433, 444, 542, 742, 743, 752, 773, 787, 815, 886
-934, 1091, 1110, 1136, 1530, 2471
+102, 110, 126, 127, 130, 133, 207, 210, 261, 286
+310, 433, 444, 542, 742, 743, 752, 773, 787, 815
+886, 934, 1091, 1110, 1136, 1530, 2471
 
 ---
 
 ## Depth-First-Search
 
-**Count: 27**
+**Count: 28**
 
-112, 113, 257, 399, 547, 694, 695, 721, 737, 785
-797, 802, 988, 990, 1192, 1202, 1254, 1319, 1466, 1644
-1650, 1676, 2049, 2246, 2316, 2385, 3319
+112, 113, 257, 399, 529, 547, 694, 695, 721, 737
+785, 797, 802, 988, 990, 1192, 1202, 1254, 1319, 1466
+1644, 1650, 1676, 2049, 2246, 2316, 2385, 3319
 
 ---
 
@@ -188,10 +188,10 @@ Date: 2026-12-14
 
 ## Recursion
 
-**Count: 16**
+**Count: 15**
 
-10, 95, 105, 108, 109, 110, 111, 114, 116, 117
-129, 298, 337, 437, 549, 669
+10, 95, 105, 108, 109, 111, 114, 116, 117, 129
+298, 337, 437, 549, 669
 
 ---
 
@@ -232,12 +232,12 @@ Date: 2026-12-14
 
 ## Tree
 
-**Count: 34**
+**Count: 33**
 
-124, 297, 307, 508, 529, 536, 538, 543, 545, 559
-572, 606, 617, 623, 652, 655, 662, 663, 687, 699
-701, 814, 863, 865, 897, 951, 958, 971, 979, 1026
-1123, 1325, 1361, 1740
+124, 297, 307, 508, 536, 538, 543, 545, 559, 572
+606, 617, 623, 652, 655, 662, 663, 687, 699, 701
+814, 863, 865, 897, 951, 958, 971, 979, 1026, 1123
+1325, 1361, 1740
 
 ---
 
@@ -282,18 +282,18 @@ These problems were not found in the leetcode_python or leetcode_java directory 
 |----------|-------|------------|
 | Array | 44 | 10.4% |
 | Dynamic Programming | 42 | 9.9% |
-| Tree | 34 | 8.0% |
+| Tree | 33 | 7.8% |
 | Hash Table | 30 | 7.1% |
+| Depth-First-Search | 28 | 6.6% |
 | Stack | 27 | 6.4% |
-| Depth-First-Search | 27 | 6.4% |
-| Breadth-First-Search | 26 | 6.1% |
+| Breadth-First-Search | 27 | 6.4% |
 | Greedy | 24 | 5.6% |
 | Binary Search | 20 | 4.7% |
 | String | 19 | 4.5% |
 | Math | 19 | 4.5% |
 | Heap | 17 | 4.0% |
-| Recursion | 16 | 3.8% |
 | Two Pointers | 16 | 3.8% |
+| Recursion | 15 | 3.5% |
 | Backtracking | 11 | 2.6% |
 | Linked List | 10 | 2.4% |
 | Design | 8 | 1.9% |
